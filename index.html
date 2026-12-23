@@ -97,6 +97,8 @@ nav.tabs button[aria-selected="true"]{color:var(--accent);background:var(--accen
 .primary:disabled{opacity:.45}
 input.pw{width:100%;font:600 18px var(--font-body);letter-spacing:.15em;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
 .chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.ups{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600}.ups:empty{display:none}.ups.ok{background:rgba(29,122,61,.9)}
+.phg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.phg figure{margin:0;position:relative;background:var(--tile);border-radius:10px;min-height:110px;overflow:hidden}.phg figure.big{grid-column:1/-1}.phg img{width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}.phg figure.big img{height:auto;object-fit:contain}.phg figcaption{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:2px 6px;font-size:12px;font-weight:700}.phg .none{display:grid;place-items:center;height:110px;color:var(--muted);font-size:12px}
 .ph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.phb{position:relative;border:1.5px dashed var(--line);border-radius:10px;min-height:110px;display:grid;place-items:center;text-align:center;font-weight:700;font-size:14px;color:var(--muted);cursor:pointer;overflow:hidden;background:var(--tile)}.phb small{font-weight:500}.phb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.phb img:not([hidden])+span{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;padding:2px 6px;font-size:12px}.phb img:not([hidden])+span small{display:none}
 .err{color:var(--bad);font-weight:600;font-size:13px;margin:0}
 .empty{color:var(--muted);text-align:center;padding:18px 6px}
@@ -119,6 +121,8 @@ input.pw{width:100%;font:600 18px var(--font-body);letter-spacing:.15em;padding:
 </div></nav>
 
 <script>
+// Optional cloud copy of shelf photos (Google Drive web app). Leave both empty to keep photos on the phone only.
+const DRIVE_URL = '', DRIVE_KEY = '';
 const T = {
  en:{home:'Home',brands:'Brands',route:'Route',stock:'Stock',who:'Who are you?',ob:'Order Booker',tsm:'TSM',dist:'Distributor',town:'Town',terr:'Territory',
    pickob:'Select your name',start:'Open',change:'Change',target:'Target',sale:'Sale to date',ach:'Achievement',index:'Index vs time',need:'Need / day',now:'Now / day',
@@ -139,8 +143,8 @@ const T = {
    obperf:'OB performance',tgone:'waqt guzra',month:'Mahina',towns:'Towns',reqd:'Chahiye',gap:'Gap',sel:'Chunein',tapob:'OB par tap karein',back:'Wapis list',
    onlyyou:'Sirf aap ke apne figures. Rank mein town ke top 2 dikhte hain.',zero:'Zero purchase',allroutes:'Sab routes',nosugg:'Koi suggestion nahi: shop ka target poora ho chuka, ya stock nahi.',how:'Ye kaise bana?',plan:'Booking plan',sugg:'Suggested',box:'box',covered:'zaroorat poori',focusb:'In brands par zor',nostock:'Book na karein (stock nahi)',sugnote:'Suggested order = har item mein shop ka town target ka hissa, minus is mahine ki kharidari, baqi visits par taqseem; normal visit ka 1.5 guna aur shop ke sab se bare bill se zyada nahi; jis item ka stock 0.2 din se kam ho wo chhor diya.',copyplan:'WhatsApp ke liye plan copy karein',copied:'Copy ho gaya',copyfail:'Copy nahi hua',now6:'Abhi roz (6 din)',mavg:'Mahina avg',bisconly:'Sirf Biscuit',cakeonly:'Sirf Cake',bytgt:'Brand-wise target',daysleft:'selling din baqi',needc:'Roz<br>chahiye',nowc:'Abhi<br>roz',tgtnote:'Roz chahiye = (target − sale) ÷ baqi din. Abhi roz = aakhri 6 selling din (bara) aur mahine ki average (chhota); ▲/▼ = aakhri 6 din mahine ki average se upar/neeche. Brand par tap karein: packs khulenge.',never:'kabhi nahi (Jul se)',fromyou:'aap se',tapdet:'Box par tap karein: brand aur pack ki detail khulegi.',planned:'Planned calls',prodc:'Productive (PJP din par)',callsw:'Calls jin mein liya',cpb:'Call prod',strike:'Productive calls mein se',cpnote:'Brand call prod = PJP din ke wo bills jin mein ye brand tha ÷ planned calls. Brand par tap karein: packs khulenge.',upnote:'PJP ki shops jinhon ne is mahine liya ÷ saari PJP shops. Aakhri column = pichhle 3 mahine mein lene wali shops. Brand par tap karein: packs khulenge.',lostnote:'Pichhle 60 din mein order diya, phir aakhri 2+ route visits par nahi',zeronote:'PJP shops jinhon ne is mahine aap ko order nahi diya',risk:'Inki normal kharidari',usedto:'Leti thi (Ctn/mahina)',nohist:'Pichhle 3 mahine mein kuch nahi liya',div:'Business division',divs:'Division',salec:'Sale',shopsc:'Shops',bisc:'Biscuit',total:'Total',divnote:'Biscuit = Core + VAB biscuit. Shops = PJP ki wo shops jinhon ne is mahine is group mein se kuch liya.',zerohint:'Brand (aur pack) chunein: wo shops nazar aayengi jinhon ne is mahine ye nahi liya. Poore PJP ke liye Sab routes chunein, ya aik din.',zeron:'shops ne is mahine nahi liya',notbought:'Nahi liya',before:'Pehle leti thi',clear:'Hatayein',retail:'Retail',ws:'WS',rk:'Rank',pw:'Password',remember:'Is phone par yaad rakhein',wrongpw:'Ghalat password. Dobara likhein.',opening:'Khul raha hai…',pwnote:'Har shakhs ka apna password hai. Sirf aap ka apna data khulega.',nocrypto:'Ye browser app nahi khol sakta. Chrome mein kholein.',signin:'Login',uid:'User ID',badid:'Ye ID nahi mila. Apna code check karein.',idnote:'OB: apna OB code (jaise D0651OB7) · Distributor: town code (jaise D0651) · TSM: TSM-DGK / TSM-LYH / TSM-MZG. Password: EBM + aap ke 4 hindse.'}
 };
-Object.assign(T.en,{merch:'Merchandising',mtop:'Top 5 shops of this route',mnote:'Top 5 retail shops on this route by purchase in the last 3 weeks. Do the checklist, take a shelf photo and send the report to your TSM.',m3w:'Last 3 weeks',perwk:'Ctn/week',shelf:'Should be on the shelf',inshelf:'bought this month',notinshelf:'not bought this month',chk:['EBM gets its shelf space','Sooper / Rio facing front','Price tag / POSM in place','Expiry checked','Shelf photo taken'],mcopy:'Copy report for WhatsApp',mdone:'done',mlegend:'Green = bought this month · Yellow = used to buy, not this month',mrep:'Merchandising report',bef:'Before',aft:'After',tph:'Take photo',shr:'Send before/after',phnote:'Photos stay only on this phone for 7 days. Send them on WhatsApp the same day.',noph:'Take the before and after photos first.'});
-Object.assign(T.ru,{merch:'Merchandising',mtop:'Is route ki top 5 shops',mnote:'Is route ki 5 sab se bari retail shops (pichle 3 hafton ki kharidari). Checklist karein, shelf ki photo lein aur report TSM ko bhejein.',m3w:'Pichle 3 hafte',perwk:'Ctn/hafta',shelf:'Shelf par hona chahiye',inshelf:'is mahine liya',notinshelf:'is mahine nahi liya',chk:['EBM ko shelf par jagah mili','Sooper / Rio samne (front facing)','Price tag / POSM laga','Expiry check ki','Shelf ki photo li'],mcopy:'WhatsApp ke liye report copy karein',mdone:'mukammal',mlegend:'Hara = is mahine liya · Peela = pehle leta tha, is mahine nahi',mrep:'Merchandising report',bef:'Pehle',aft:'Baad',tph:'Photo lein',shr:'Pehle/Baad WhatsApp par bhejein',phnote:'Photos sirf is phone mein 7 din rehti hain. Usi din WhatsApp par bhej dein.',noph:'Pehle aur baad ki photo pehle lein.'});
+Object.assign(T.en,{merch:'Merchandising',mtop:'Top 5 shops of this route',mnote:'Top 5 retail shops on this route by purchase in the last 3 weeks. Do the checklist, take a shelf photo and send the report to your TSM.',m3w:'Last 3 weeks',perwk:'Ctn/week',shelf:'Should be on the shelf',inshelf:'bought this month',notinshelf:'not bought this month',chk:['EBM gets its shelf space','Sooper / Rio facing front','Price tag / POSM in place','Expiry checked','Shelf photo taken'],mcopy:'Copy report for WhatsApp',mdone:'done',mlegend:'Green = bought this month · Yellow = used to buy, not this month',mrep:'Merchandising report',bef:'Before',aft:'After',tph:'Take photo',shr:'Send before/after',phnote:'Photos stay only on this phone for 7 days. Send them on WhatsApp the same day.',noph:'Take the before and after photos first.',upok:'Uploaded ✓',upw:'Waiting for internet',phv:'Photos',phvt:'Shelf photos',phvn:'Before / after photos sent from the phones. Tap a photo to enlarge.',phnone:'No photos for this day.',pherr:'Photos could not load. Check internet and try again.',phonly:'Photos are saved on this phone and copied online (kept 30 days).',phmiss:'not taken'});
+Object.assign(T.ru,{merch:'Merchandising',mtop:'Is route ki top 5 shops',mnote:'Is route ki 5 sab se bari retail shops (pichle 3 hafton ki kharidari). Checklist karein, shelf ki photo lein aur report TSM ko bhejein.',m3w:'Pichle 3 hafte',perwk:'Ctn/hafta',shelf:'Shelf par hona chahiye',inshelf:'is mahine liya',notinshelf:'is mahine nahi liya',chk:['EBM ko shelf par jagah mili','Sooper / Rio samne (front facing)','Price tag / POSM laga','Expiry check ki','Shelf ki photo li'],mcopy:'WhatsApp ke liye report copy karein',mdone:'mukammal',mlegend:'Hara = is mahine liya · Peela = pehle leta tha, is mahine nahi',mrep:'Merchandising report',bef:'Pehle',aft:'Baad',tph:'Photo lein',shr:'Pehle/Baad WhatsApp par bhejein',phnote:'Photos sirf is phone mein 7 din rehti hain. Usi din WhatsApp par bhej dein.',noph:'Pehle aur baad ki photo pehle lein.',upok:'Upload ho gayi ✓',upw:'Internet ka intezar',phv:'Photos',phvt:'Shelf ki photos',phvn:'Phones se bheji gayi pehle / baad ki photos. Bari dekhne ke liye photo par tap karein.',phnone:'Is din ki koi photo nahi.',pherr:'Photos load nahi huin. Internet check kar ke dobara koshish karein.',phonly:'Photos is phone mein bhi hain aur online bhi save hoti hain (30 din tak).',phmiss:'nahi li'});
 const store = { get(k){try{return JSON.parse(localStorage.getItem('dgkteam_'+k))}catch(e){return null}}, set(k,v){try{localStorage.setItem('dgkteam_'+k,JSON.stringify(v))}catch(e){}} };
 let ENC=null, UNL=false, LOGERR='', D=null, L=store.get('lang')||'ru', U=store.get('user'), V='home', DET=null, DB='', TGG='', HG=store.get('hg')||'', GRP='', SEL={b:'',p:''}, ZB={b:'',p:''}, DAY=null, OPENOB=null;
 const t=k=>T[L][k]??k;
@@ -155,7 +159,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function setLang(l){L=l;store.set('lang',l);$('#lg-en').setAttribute('aria-pressed',l==='en');$('#lg-ru').setAttribute('aria-pressed',l==='ru');render()}
 $('#lg-en').onclick=()=>setLang('en'); $('#lg-ru').onclick=()=>setLang('ru');
 $('#who').onclick=()=>{U=null;store.set('user',null);lockOut();render()};
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{V=b.dataset.v;OPENOB=null;DET=null;DB='';render();window.scrollTo(0,0)});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{V=b.dataset.v;OPENOB=null;DET=null;DB='';PHV=false;render();window.scrollTo(0,0)});
 
 // ---------- password unlock (data slice per user, AES-GCM + PBKDF2) ----------
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -526,6 +530,53 @@ const PHDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(
 async function phGet(k){try{const db=await PHDB.open();return await new Promise(res=>{const q=db.transaction('p').objectStore('p').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(e){return null}}
 async function phSet(k,v){const db=await PHDB.open();await new Promise((res,rej)=>{const tx=db.transaction('p','readwrite');tx.objectStore('p').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});phClean();}
 async function phClean(){try{const db=await PHDB.open();const lim=new Date(Date.now()-7*864e5).toISOString().slice(0,10);const st=db.transaction('p','readwrite').objectStore('p');const q=st.openCursor();q.onsuccess=()=>{const cur=q.result;if(!cur)return;if(String(cur.key).slice(0,10)<lim)cur.delete();cur.continue()}}catch(e){}}
+// ---------- optional cloud copy (Google Drive): queue on this phone, send when online ----------
+function drv(){ const m=(D&&D.meta&&D.meta.drv)||{}; return {u:DRIVE_URL||m.u||'', k:DRIVE_KEY||m.k||''}; }
+function pktDay(off){ const d=pktToday(); if(off) d.setDate(d.getDate()-off); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+const UPDB={db:null,open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);try{const r=indexedDB.open('dgk_up',1);r.onupgradeneeded=()=>r.result.createObjectStore('q');r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}};
+async function upPut(k,v){const db=await UPDB.open();await new Promise((res,rej)=>{const tx=db.transaction('q','readwrite');tx.objectStore('q').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function upDel(k){const db=await UPDB.open();await new Promise(res=>{const tx=db.transaction('q','readwrite');tx.objectStore('q').delete(k);tx.oncomplete=res;tx.onerror=res})}
+async function upAll(){try{const db=await UPDB.open();return await new Promise(res=>{const out=[];const q=db.transaction('q').objectStore('q').openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return res(out);out.push([c.key,c.value]);c.continue()};q.onerror=()=>res(out)})}catch(e){return []}}
+let UPS=store.get('ups')||{}, UPBUSY=false;
+function upMark(k,v){ UPS[k]=v; const lim=pktDay(8); Object.keys(UPS).forEach(x=>{if(String(x).slice(0,10)<lim)delete UPS[x]}); store.set('ups',UPS); upPaint(); }
+function upPaint(){ document.querySelectorAll('[data-ups]').forEach(el=>{const v=UPS[el.dataset.ups]; el.textContent=v==='ok'?t('upok'):v==='wait'?t('upw'):''; el.classList.toggle('ok',v==='ok')}); }
+async function upFlush(){ const c=drv(); if(UPBUSY||!c.u||!navigator.onLine) return; UPBUSY=true;
+  try{ const all=await upAll(); for(const [k,it] of all){
+      try{ const r=await fetch(c.u,{method:'POST',body:JSON.stringify(Object.assign({key:c.k},it.p))}); const j=await r.json(); if(!j||!j.ok) throw new Error(j&&j.err);
+        await upDel(k); if(it.p.kind!=='m') upMark(k,'ok'); }
+      catch(e){ if(it.p.kind!=='m') upMark(k,'wait'); if(!navigator.onLine) break; it.n=(it.n||0)+1; if(it.n>20) await upDel(k); else await upPut(k,it); } } }
+  finally{ UPBUSY=false; } }
+async function upQueue(k,p){ if(!drv().u) return; try{ await upPut(k,{p,t:Date.now()}); upMark(k,'wait'); upFlush(); }catch(e){} }
+window.addEventListener('online',upFlush); setInterval(upFlush,60000);
+// ---------- photos view (TSM / distributor / OB): photos sent from the phones ----------
+let PHV=false, PHDAY=null, PHTOK=0; const THC={};
+async function drvGet(qs){ const c=drv(); const r=await fetch(c.u+(c.u.includes('?')?'&':'?')+'key='+encodeURIComponent(c.k)+'&'+qs); const j=await r.json(); if(!j||!j.ok) throw new Error(j&&j.err); return j; }
+async function viewPhotos(){
+  const days=[0,1,2,3,4,5,6].map(i=>pktDay(i)); if(!PHDAY||!days.includes(PHDAY)) PHDAY=days[0];
+  const lbl=d=>{const p=d.split('-').map(Number);return fmtD(new Date(p[0],p[1]-1,p[2]))};
+  $('#main').innerHTML=`<button class="chip" id="ph-bk">← ${t('back')}</button>
+   <div class="card"><h2>${t('phvt')}</h2><div class="chips">${days.map(d=>`<button class="chip" data-pd="${d}" aria-pressed="${d===PHDAY}">${lbl(d)}</button>`).join('')}</div><p class="note">${t('phvn')}</p></div>
+   <div id="phl"><div class="card empty">Loading…</div></div>`;
+  $('#ph-bk').onclick=()=>{PHV=false;render()};
+  document.querySelectorAll('.chip[data-pd]').forEach(b=>b.onclick=()=>{PHDAY=b.dataset.pd;render()});
+  const tok=++PHTOK; const ob=U.r==='ob'?U.c:(OPENOB||'');
+  let rows; try{ rows=(await drvGet(`action=list&dist=${encodeURIComponent(scopeTowns().join(','))}&from=${PHDAY}&to=${PHDAY}${ob?'&ob='+ob:''}`)).rows||[]; }
+  catch(e){ if(tok===PHTOK&&$('#phl')) $('#phl').innerHTML=`<div class="card empty">${t('pherr')}</div>`; return; }
+  if(tok!==PHTOK||!$('#phl')) return;
+  const own=new Set(scopeOBs()); const G={};
+  rows.filter(r=>own.has(String(r.ob))).forEach(r=>{const k=r.ob+'|'+r.outlet; const g=G[k]||(G[k]={ob:String(r.ob),outlet:r.outlet,nm:r.outletName,ck:r.checklist||[]}); g[r.kind]=r.id; if(r.checklist) g.ck=r.checklist;});
+  const L_=Object.values(G).sort((a,b)=>(D.obs[a.ob]?D.obs[a.ob].n:a.ob).localeCompare(D.obs[b.ob]?D.obs[b.ob].n:b.ob)||String(a.nm).localeCompare(String(b.nm)));
+  if(!L_.length){ $('#phl').innerHTML=`<div class="card empty">${t('phnone')}</div>`; return; }
+  $('#phl').innerHTML=L_.map(g=>{const done=(g.ck||[]).filter(Boolean).length;
+    return `<div class="card"><div class="t"><b>${esc(g.nm||g.outlet)}</b> <span class="pill ${done===5?'g':done?'y':'n'}">${done}/5</span></div>
+     <div class="m">${esc(D.obs[g.ob]?D.obs[g.ob].n:g.ob)} · ${D.towns[g.ob.slice(0,5)]?D.towns[g.ob.slice(0,5)].n:''}</div>
+     <div class="phg">${['b','a'].map(w=>g[w]?`<figure><img data-fid="${g[w]}" alt=""><figcaption>${w==='b'?t('bef'):t('aft')}</figcaption></figure>`:`<figure><div class="none">${w==='b'?t('bef'):t('aft')} · ${t('phmiss')}</div></figure>`).join('')}</div>
+     <div class="m" style="margin-top:6px">${t('chk').map((l,i)=>(g.ck&&g.ck[i]?'✅ ':'❌ ')+l).join('<br>')}</div></div>`}).join('');
+  const load=async(im,size)=>{const id=im.dataset.fid,ck=id+'|'+size; try{ if(!THC[ck]) THC[ck]=(await drvGet(`action=img&id=${encodeURIComponent(id)}&size=${size}`)).data; im.src=THC[ck]; }catch(e){}};
+  const io='IntersectionObserver' in window? new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);load(e.target,'t')}}),{rootMargin:'200px'}):null;
+  document.querySelectorAll('img[data-fid]').forEach(im=>{ if(io) io.observe(im); else load(im,'t');
+    im.onclick=()=>{const f=im.closest('figure'); const big=!f.classList.contains('big'); f.classList.toggle('big',big); if(big) load(im,'f');}; });
+}
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 async function shrink(file,label){const url=URL.createObjectURL(file);try{const im=await loadImg(url);const M=1280,r=Math.min(1,M/Math.max(im.width,im.height));const w=Math.round(im.width*r),h=Math.round(im.height*r);
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(im,0,0,w,h);
@@ -542,11 +593,14 @@ async function collage(urls,labels,title){const ims=[];for(const u of urls)ims.p
 // ---------- merchandising: top 5 retail shops of the route (last 3 weeks purchase) ----------
 let MCHK=store.get('mchk')||{};
 function viewMerch(){
+  if(PHV&&drv().u) return viewPhotos();
   const list = OPENOB?[OPENOB]: U.r==='ob'?[U.c]:null;
+  const phBtn=drv().u?`<button class="chip" id="m-ph" style="margin-top:8px">📷 ${t('phv')}</button>`:'';
   if(!list){
-    $('#main').innerHTML=`<div class="card"><h2>${t('merch')}</h2><p class="note">${t('tapob')}</p><div class="tw"><table><tr><th>OB</th><th>${t('town')}</th></tr>`+
+    $('#main').innerHTML=`<div class="card"><h2>${t('merch')}</h2><p class="note">${t('tapob')}</p>${phBtn}<div class="tw"><table><tr><th>OB</th><th>${t('town')}</th></tr>`+
       scopeOBs().map(c=>`<tr class="click" data-ob="${c}"><td class="nm">${esc(D.obs[c].n)}</td><td>${D.towns[D.obs[c].d].n}</td></tr>`).join('')+`</table></div></div>`;
-    document.querySelectorAll('tr[data-ob]').forEach(r=>r.onclick=()=>{OPENOB=r.dataset.ob;render();window.scrollTo(0,0)}); return;
+    document.querySelectorAll('tr[data-ob]').forEach(r=>r.onclick=()=>{OPENOB=r.dataset.ob;render();window.scrollTo(0,0)});
+    if($('#m-ph')) $('#m-ph').onclick=()=>{PHV=true;render();window.scrollTo(0,0)}; return;
   }
   const c=list[0]; if(DAY===null||DAY===-1) DAY=todayWD();
   const all=D.shops[c]||[]; const daysUsed=[...new Set(all.flatMap(x=>x[3]))].sort();
@@ -559,19 +613,22 @@ function viewMerch(){
     return `<div class="card"><div class="shop" style="border:0;padding:0"><div class="t"><b>${n+1}. ${esc(x[1])}</b><span class="tag n">${t('retail')} ${x[5]}</span><span class="pill ${done===5?'g':done?'y':'n'}">${done}/5</span></div>
      <div class="m">${t('m3w')}: <b>${f1(x[15])}</b> ${t('perwk')} · ${t('avgm')}: ${f1(x[7])} · ${lastTxt(x)}</div>
      <div class="m" style="margin-top:6px"><b>${t('shelf')}:</b></div><div class="t2">${br.map(z=>`<span class="pill ${z.m?'g':'y'}" style="margin:2px 2px 0 0">${esc(z.b)}</span>`).join('')||`<span class="note">${t('nohist')}</span>`}</div>
-     <div class="ph2">${['b','a'].map(w=>`<label class="phb"><input type="file" accept="image/*" capture="environment" hidden data-ph="${x[0]}" data-w="${w}"><img data-img="${dk}|${c}|${x[0]}|${w}" alt="" hidden><span>${w==='b'?t('bef'):t('aft')}<br><small>📷 ${t('tph')}</small></span></label>`).join('')}</div>
+     <div class="ph2">${['b','a'].map(w=>`<label class="phb"><input type="file" accept="image/*" capture="environment" hidden data-ph="${x[0]}" data-w="${w}"><img data-img="${dk}|${c}|${x[0]}|${w}" alt="" hidden><span>${w==='b'?t('bef'):t('aft')}<br><small>📷 ${t('tph')}</small></span>${drv().u?`<i class="ups" data-ups="${dk}|${c}|${x[0]}|${w}"></i>`:''}</label>`).join('')}</div>
      <button class="chip" data-shr="${x[0]}" data-nm="${esc(x[1])}" style="margin-top:8px">${t('shr')}</button>
      <div style="display:grid;gap:6px;margin-top:10px">${t('chk').map((l,i)=>`<label class="chk" style="color:var(--fg);font-size:14px"><input type="checkbox" data-mk="${x[0]}" data-i="${i}" ${ck(x,i)?'checked':''}> ${l}</label>`).join('')}</div></div></div>`}).join('');
   $('#main').innerHTML=`${OPENOB?`<button class="chip" id="bk">← ${t('back')} · ${esc(D.obs[OPENOB].n)}</button>`:''}
    <div class="card"><h2>${t('mtop')}</h2><div class="chips">${daysUsed.map(d=>`<button class="chip" data-d="${d}" aria-pressed="${d===DAY}">${t('day')[d]}</button>`).join('')}</div>
-   <p class="note">${t('mnote')}</p><p class="note">${t('mlegend')}</p><p class="note">${t('phnote')}</p><button class="chip" id="m-cp" style="margin-top:8px">${t('mcopy')}</button></div>
+   <p class="note">${t('mnote')}</p><p class="note">${t('mlegend')}</p><p class="note">${drv().u?t('phonly'):t('phnote')}</p><button class="chip" id="m-cp" style="margin-top:8px">${t('mcopy')}</button>${phBtn?' '+phBtn:''}</div>
    ${cards||`<div class="card empty">${t('none')}</div>`}`;
   document.querySelectorAll('input[data-mk]').forEach(b=>b.onchange=e=>{const key=dk+'|'+c+'|'+e.target.dataset.mk;const a=MCHK[key]||[0,0,0,0,0];a[+e.target.dataset.i]=e.target.checked?1:0;MCHK[key]=a;
-    Object.keys(MCHK).forEach(k=>{if(k.slice(0,10)<new Date(Date.now()-7*864e5).toISOString().slice(0,10))delete MCHK[k]});store.set('mchk',MCHK);render()});
-  document.querySelectorAll('img[data-img]').forEach(im=>phGet(im.dataset.img).then(v=>{if(v){im.src=v.u;im.hidden=false}}));
+    Object.keys(MCHK).forEach(k=>{if(k.slice(0,10)<new Date(Date.now()-7*864e5).toISOString().slice(0,10))delete MCHK[k]});store.set('mchk',MCHK);
+    if(drv().u&&(UPS[key+'|b']||UPS[key+'|a'])) upQueue(key+'|m',{ob:c,dist:c.slice(0,5),outlet:e.target.dataset.mk,day:pktDay(),kind:'m',checklist:a});
+    render()});
+  document.querySelectorAll('img[data-img]').forEach(im=>phGet(im.dataset.img).then(v=>{if(v){im.src=v.u;im.hidden=false}})); upPaint();
   document.querySelectorAll('input[data-ph]').forEach(inp=>inp.onchange=async e=>{const f=e.target.files&&e.target.files[0]; if(!f) return;
     const key=dk+'|'+c+'|'+e.target.dataset.ph+'|'+e.target.dataset.w; try{ const u=await shrink(f,e.target.dataset.w==='b'?t('bef'):t('aft')); await phSet(key,{u,t:Date.now()});
-      if(e.target.dataset.w==='a'){const k2=dk+'|'+c+'|'+e.target.dataset.ph;const a=MCHK[k2]||[0,0,0,0,0];a[4]=1;MCHK[k2]=a;store.set('mchk',MCHK);} }catch(err){} render(); });
+      if(e.target.dataset.w==='a'){const k2=dk+'|'+c+'|'+e.target.dataset.ph;const a=MCHK[k2]||[0,0,0,0,0];a[4]=1;MCHK[k2]=a;store.set('mchk',MCHK);}
+      if(drv().u){ const sh=(D.shops[c]||[]).find(z=>z[0]===e.target.dataset.ph); upQueue(key,{ob:c,dist:c.slice(0,5),outlet:e.target.dataset.ph,outletName:sh?sh[1]:'',day:pktDay(),kind:e.target.dataset.w,jpgBase64:u,checklist:MCHK[dk+'|'+c+'|'+e.target.dataset.ph]||[0,0,0,0,0]}); } }catch(err){} render(); });
   document.querySelectorAll('button[data-shr]').forEach(b=>b.onclick=async()=>{const base=dk+'|'+c+'|'+b.dataset.shr; const B=await phGet(base+'|b'), A=await phGet(base+'|a');
     if(!B&&!A){ b.textContent=t('noph'); return; }
     const title=`${b.dataset.nm} · ${D.obs[c].n} · ${D.towns[D.obs[c].d].n} · ${fmtD(pd_)}`;
@@ -581,6 +638,7 @@ function viewMerch(){
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; a.click(); });
   document.querySelectorAll('.chip[data-d]').forEach(b=>b.onclick=()=>{DAY=+b.dataset.d;render()});
   if($('#bk')) $('#bk').onclick=()=>{OPENOB=null;render()};
+  if($('#m-ph')) $('#m-ph').onclick=()=>{PHV=true;render();window.scrollTo(0,0)};
   $('#m-cp').onclick=e=>{const b=e.target;
     const txt=`${t('mrep')} · ${D.obs[c].n} (${c}) · ${D.towns[D.obs[c].d].n} · ${fmtD(pd_)}\n`+top.map((x,n)=>{const br=brandsOf(x).filter(z=>!z.m).map(z=>z.b);
       return `${n+1}. ${x[1]}: `+t('chk').map((l,i)=>(ck(x,i)?'✅ ':'❌ ')+l).join(' | ')+(br.length?`\n   ${t('notinshelf')}: ${br.join(', ')}`:'')}).join('\n');
@@ -606,6 +664,6 @@ function viewStock(){
 (window.__D?Promise.resolve(window.__D):fetch('data.json').then(r=>r.json())).then(async j=>{
   if(j.enc){ ENC=j; D=lockedD(); const pw=store.get('pw'); if(U&&pw){ try{ D=await unlock(U,pw); UNL=true; }catch(e){ lockOut(); } } }
   else D=j;
-  render()}).catch(()=>{$('#main').innerHTML='<div class="card empty">Data could not load. Pull down to refresh.</div>'});
+  render(); setTimeout(upFlush,3000)}).catch(()=>{$('#main').innerHTML='<div class="card empty">Data could not load. Pull down to refresh.</div>'});
 setLang(L);
 </script>
