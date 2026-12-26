@@ -105,6 +105,50 @@ input.pw{width:100%;font:600 18px var(--font-body);letter-spacing:.15em;padding:
 .stk-r td:nth-child(3){font-weight:700}
 @media (max-width:380px){.big{grid-template-columns:1fr 1fr}.kpi .v{font-size:19px}}
 @media (prefers-reduced-motion:no-preference){.chip,.role,nav.tabs button{transition:background .15s,color .15s}}
+/* ASM dashboard */
+nav.tabs button[hidden]{display:none}
+table.cmp{font-size:12.5px}table.cmp th{font-size:10.5px;padding:6px 4px}table.cmp td{padding:7px 4px}table.cmp td.nm{min-width:92px}
+.ah{background:var(--hdr);color:#fff;border-radius:16px;padding:16px;display:grid;gap:2px}
+.ah-top{display:flex;gap:10px;align-items:flex-start}
+.ah-l{font-family:var(--font-head);font-size:20px;font-weight:700;line-height:1.2}
+.ah-s{font-size:12.5px;color:rgba(255,255,255,.78)}
+.ah-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ah-g2,.ah-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;border-top:1px solid rgba(255,255,255,.2);padding-top:10px}
+.ah-g3{border-top:0;padding-top:0}
+.ah-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:rgba(255,255,255,.72)}
+.ah-v{font-family:var(--font-head);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.ah-g3 .ah-v{font-size:16px}
+.ah-v2{font-family:var(--font-head);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.ah-v2.ok{color:#86e6a6}.ah-v2.bad{color:#ffb9a8}
+.ah-bar{height:8px;background:rgba(255,255,255,.22);border-radius:4px;position:relative;margin-top:12px}
+.ah-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#8fd0ff}
+.ah-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff}
+select.ahsel{width:auto;padding:6px 8px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+select.ahsel option{color:#141d2e;background:#fff}
+.at-h{display:flex;gap:10px;align-items:center}
+.pill.lg{font-size:15px;padding:4px 10px}
+.at-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.at-k div{background:var(--tile);border-radius:10px;padding:8px}
+.at-k span{display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.at-k b{font-family:var(--font-head);font-size:18px;font-variant-numeric:tabular-nums}
+b.ok{color:var(--good)} b.bad{color:var(--bad)}
+.tl{display:grid;gap:6px}
+.trw{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.trw .tn{flex:1;min-width:0;display:grid;gap:1px}.trw small{color:var(--muted);font-size:12px}
+.trw .go{color:var(--accent);font-weight:700;font-size:18px}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.sb{background:var(--tile);border-radius:10px;padding:10px;display:grid}
+.sb b{font-family:var(--font-head);font-size:22px}.sb span{font-size:12px;color:var(--muted)}
+.sb.r b{color:var(--bad)}.sb.y b{color:var(--warn)}
+.k4{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:var(--bad-bg);color:var(--bad);font-size:13.5px}
+.k4l{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.k4b{border:0;border-radius:10px;padding:8px 12px;background:#ffd9cf;color:#7a1d0b;font:inherit;cursor:pointer;display:grid;text-align:left}
+.k4b span{font-size:12px}
+.kst{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.kb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 4px;font:inherit;cursor:pointer;display:grid;justify-items:center}
+.kb b{font-family:var(--font-head);font-size:20px}.kb span{font-size:11px;opacity:.9}
+.kb.on{background:#fff;color:var(--hdr)}
+@media (max-width:400px){.ah-g{grid-template-columns:repeat(2,minmax(0,1fr))}.ah-v{font-size:20px}}
 </style>
 
 <header><div class="in">
@@ -116,6 +160,7 @@ input.pw{width:100%;font:600 18px var(--font-body);letter-spacing:.15em;padding:
 <nav class="tabs" id="tabs" hidden><div class="in" role="tablist">
   <button role="tab" data-v="home" id="tb-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span></span></button>
   <button role="tab" data-v="route" id="tb-route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h6.5"/></svg><span></span></button>
+  <button role="tab" data-v="ko" id="tb-ko" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9M3 9h18M3 9v11h18V9M8 20v-6h8v6"/></svg><span></span></button>
   <button role="tab" data-v="merch" id="tb-merch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v18M20 3v18M4 8h16M4 14h16M4 20h16"/><rect x="7" y="9.5" width="3" height="3.5"/><rect x="12" y="9.5" width="3" height="3.5"/><rect x="8" y="15.5" width="3" height="3.5"/></svg><span></span></button>
   <button role="tab" data-v="stock" id="tb-stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg><span></span></button>
 </div></nav>
@@ -159,7 +204,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function setLang(l){L=l;store.set('lang',l);$('#lg-en').setAttribute('aria-pressed',l==='en');$('#lg-ru').setAttribute('aria-pressed',l==='ru');render()}
 $('#lg-en').onclick=()=>setLang('en'); $('#lg-ru').onclick=()=>setLang('ru');
 $('#who').onclick=()=>{U=null;store.set('user',null);lockOut();render()};
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{V=b.dataset.v;OPENOB=null;DET=null;DB='';PHV=false;render();window.scrollTo(0,0)});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{V=b.dataset.v;OPENOB=null;DET=null;DB='';PHV=false;OPENTOWN=null;STKTOWN=null;render();window.scrollTo(0,0)});
 
 // ---------- password unlock (data slice per user, AES-GCM + PBKDF2) ----------
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -196,7 +241,8 @@ function render(){
   const nm = U.r==='ob'? D.obs[U.c].n+' · '+D.towns[D.obs[U.c].d].n : U.r==='dist'? D.towns[U.c].n+' · '+t('dist') : U.r==='asm'? 'DG Khan Area · ASM' : U.c+' · TSM';
   $('#nm').textContent = nm;
   $('#sub').textContent = `${t('data')} ${D.meta.last} · ${pc(D.meta.TG)} ${t('tgone')}`;
-  (({home:viewHome,brands:viewHome,route:viewRoute,stock:viewStock,merch:viewMerch})[V]||viewHome)();
+  const isA=U.r==='asm'; $('#tb-ko').hidden=!isA; $('#tb-route').hidden=isA; if(isA&&V==='route') V='home'; if(!isA&&V==='ko') V='home';
+  (({home:isA?viewAsmHome:viewHome,brands:viewHome,route:viewRoute,stock:isA?viewAsmStock:viewStock,merch:viewMerch,ko:viewKO})[V]||viewHome)();
 }
 function validUser(){ return U && (U.r==='asm'?U.c==='Area':U.r==='ob'?!!D.obs[U.c]:U.r==='dist'?!!D.towns[U.c]:['DG Khan','Layyah','Muzaffargarh'].includes(U.c)); }
 
@@ -593,6 +639,7 @@ async function collage(urls,labels,title){const ims=[];for(const u of urls)ims.p
   return await new Promise(res=>cv.toBlob(res,'image/jpeg',0.85))}
 // ---------- merchandising: top 5 retail shops of the route (last 3 weeks purchase) ----------
 let MCHK=store.get('mchk')||{};
+Object.assign(T.en,{ko:'Key outlets'}); Object.assign(T.ru,{ko:'Key outlets'});
 function viewMerch(){
   if(PHV&&drv().u) return viewPhotos();
   const list = OPENOB?[OPENOB]: U.r==='ob'?[U.c]:null;
@@ -660,6 +707,132 @@ function viewStock(){
      rs.map((r,i)=>`<tr${i&&D.keys[rs[i-1].k][0]!==D.keys[r.k][0]?' style="border-top:2px solid var(--line)"':''}><td>${i&&D.keys[rs[i-1].k][0]===D.keys[r.k][0]?'':'<b>'+esc(D.keys[r.k][0])+'</b>'}</td><td>${abbr(D.keys[r.k][1])}</td><td><span class="pill ${r.st<=0.05?'r':r.d<2?'y':'g'}">${r.st<=0.05?'0':r.d.toFixed(1)}</span></td><td>${f1(r.st)}</td></tr>`).join('')+`</table></div></div>`;
   });
   $('#main').innerHTML=html; $('#s-b').onchange=e=>{SEL.b=e.target.value;SEL.p='';render()};
+}
+
+// ---------- ASM dashboard (login ASM-DGK only; data D.asm is only in the ASM slice) ----------
+const tt=(en,ru)=>L==='en'?en:ru;
+let OPENTOWN=null, STKTOWN=null, KOF={st:'Dropping',tr:'',mo:'',n:60};
+const ATERRS=['DG Khan','Layyah','Muzaffargarh'];
+const obsOfTown=k=>Object.keys(D.obs).filter(c=>D.obs[c].d===k);
+function posOf(list){ // Target, Booked, Req/day (net), Now/day for a set of OBs, business filter HG
+  let T_=0,S_=0,now=0;
+  if(!HG){ list.forEach(c=>{T_+=D.obs[c].t||0;S_+=D.obs[c].s||0;now+=D.obs[c].now||0}); }
+  else { const agg=brandPackRows(list); Object.keys(agg).forEach(k=>{if(inG(+k,HG)){T_+=agg[k][0];S_+=agg[k][1];now+=agg[k][5]}}); }
+  return {t:T_,s:S_,need:Math.max(0,T_-S_)/D.meta.REM,now,i:idxOf(T_,S_),a:T_?S_/T_:null};
+}
+function hgSel(){ const opts=[['',t('total')],['C','Core'],['V','VAB'],['B',t('bisconly')],['K',t('cakeonly')]];
+  return `<select id="hg" class="ahsel" aria-label="Business">${opts.map(([g,l])=>`<option value="${g}" ${HG===g?'selected':''}>${l}</option>`).join('')}</select>`; }
+function asmHero(p,title,sub,sel){
+  const ok=p.now>=p.need;
+  return `<div class="ah"><div class="ah-top"><div style="min-width:0;flex:1"><div class="ah-l">${title}</div><div class="ah-s">${sub}</div></div>${sel?hgSel():''}</div>
+   <div class="ah-g"><div><div class="ah-k">${t('target')}</div><div class="ah-v">${f0(p.t)}</div></div><div><div class="ah-k">${tt('Booked','Booked')}</div><div class="ah-v">${f0(p.s)}</div></div>
+   <div><div class="ah-k">Ach %</div><div class="ah-v">${pc(p.a)}</div></div><div><div class="ah-k">Index</div><div class="ah-v"><span class="pill ${cls(p.i)}">${ix(p.i)}</span></div></div></div>
+   <div class="ah-bar"><i style="width:${Math.min(100,(p.a||0)*100)}%"></i><b style="left:${D.meta.TG*100}%"></b></div>
+   <div class="ah-g2"><div><div class="ah-k">${tt('Required / day','Roz chahiye')}</div><div class="ah-v2">${f0(p.need)}</div></div>
+   <div><div class="ah-k">${tt('Current / day','Abhi roz')}</div><div class="ah-v2 ${ok?'ok':'bad'}">${f0(p.now)} ${ok?'▲':'▼'}</div></div>
+   <div><div class="ah-k">${tt('Gap','Gap')} Ctn</div><div class="ah-v2">${f0(Math.max(0,p.t-p.s))}</div></div></div></div>`;
+}
+function viewAsmHome(){
+  if(DET==='tgt') return viewTarget(OPENOB?[OPENOB]:OPENTOWN?obsOfTown(OPENTOWN):scopeOBs());
+  if(DET) return viewDetail(OPENOB||U.c);
+  if(OPENOB) return obDetail();
+  if(OPENTOWN) return viewAsmTown();
+  const all=scopeOBs(), A=posOf(all);
+  let html=asmHero(A,'DG Khan Area',`${D.meta.N} ${tt('selling days','selling din')} · ${pc(D.meta.TG)} ${t('tgone')} · ${D.meta.REM} ${tt('days left','din baqi')}`,true);
+  ATERRS.forEach(tr=>{
+    const towns=Object.keys(D.towns).filter(k=>D.towns[k].terr===tr); if(!towns.length) return;
+    const p=posOf(all.filter(c=>D.towns[D.obs[c].d].terr===tr));
+    const rows=towns.map(k=>({k,p:posOf(obsOfTown(k))})).sort((a,b)=>(a.p.i??9)-(b.p.i??9));
+    html+=`<div class="card at"><div class="at-h"><div style="flex:1;min-width:0"><h2 style="margin:0">${tr}</h2><div class="note">${f0(p.s)} / ${f0(p.t)} Ctn · ${pc(p.a)}</div></div><span class="pill ${cls(p.i)} lg">${ix(p.i)}</span></div>
+     <div class="at-k"><div><span>${tt('Req / day','Roz chahiye')}</span><b>${f0(p.need)}</b></div><div><span>${tt('Now / day','Abhi roz')}</span><b class="${p.now>=p.need?'ok':'bad'}">${f0(p.now)}</b></div><div><span>${tt('Gap','Gap')}</span><b>${f0(Math.max(0,p.t-p.s))}</b></div></div>
+     <div class="tl">${rows.map(({k,p})=>`<button class="trw" data-town="${k}"><span class="tn"><b>${D.towns[k].n}</b><small>${f0(p.s)} / ${f0(p.t)} · ${pc(p.a)} · ${tt('req','chahiye')} ${f0(p.need)} · ${tt('now','abhi')} ${f0(p.now)}</small></span><span class="pill ${cls(p.i)}">${ix(p.i)}</span><span class="go">›</span></button>`).join('')}</div></div>`;
+  });
+  html+=`<p class="note">${tt('Tap a town to open its order bookers.','Town par tap karein, us ke order bookers khul jayenge.')} Index = Ach % ÷ ${t('tgone')}: ≥ 0.97 ${tt('on track','theek')} · 0.88–0.97 ${tt('watch','dhyan')} · &lt; 0.88 ${tt('behind','peeche')}.</p>`;
+  $('#main').innerHTML=html; bindTiles();
+  document.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>{OPENTOWN=b.dataset.town;render();window.scrollTo(0,0)});
+}
+function viewAsmTown(){
+  const k=OPENTOWN, list=obsOfTown(k), p=posOf(list);
+  let html=`<button class="chip" id="tbk">← ${tt('All towns','Sab towns')}</button>`+asmHero(p,D.towns[k].n,`${D.towns[k].terr} · ${list.length} OBs · ${pc(D.meta.TG)} ${t('tgone')}`,true);
+  const rows=list.map(c=>({c,p:posOf([c])})).filter(z=>z.p.t>0||z.p.s>0).sort((a,b)=>(a.p.i??9)-(b.p.i??9));
+  html+=`<div class="card"><h2>${t('obs')}</h2><p class="note">${t('tapob')}</p><div class="tw"><table class="cmp"><tr><th>OB</th><th>${t('target')}</th><th>Booked</th><th>Index</th><th>${tt('Req/day','Chahiye')}</th><th>${tt('Now/day','Abhi')}</th></tr>`+
+   rows.map(({c,p})=>{const x=D.obs[c];return `<tr class="click" data-ob="${c}"><td class="nm"><b>${esc(x.n)}</b><br><span class="note">${c} · Call ${pc(x.cp)}</span></td><td>${f0(p.t)}</td><td>${f0(p.s)}</td><td><span class="pill ${cls(p.i)}">${ix(p.i)}</span></td><td><b>${f1(p.need)}</b></td><td>${f1(p.now)}</td></tr>`}).join('')+`</table></div></div>`;
+  html+=townStockCard(k,true);
+  $('#main').innerHTML=html; bindTiles();
+  $('#tbk').onclick=()=>{OPENTOWN=null;render();window.scrollTo(0,0)};
+  document.querySelectorAll('tr[data-ob]').forEach(r=>r.onclick=()=>{OPENOB=r.dataset.ob;render();window.scrollTo(0,0)});
+  document.querySelectorAll('[data-stk]').forEach(b=>b.onclick=()=>{V='stock';STKTOWN=b.dataset.stk;render();window.scrollTo(0,0)});
+}
+// ---- stock & OMS ----
+function stkOf(k){ const F=(D.asm&&D.asm.floor)||[];
+  const rs=(D.stock[k]||[]).filter(r=>r[2]>0).map(r=>{const st=r[1]||0,d=st/r[2],f=F[r[0]];return {k:r[0],st,dt:r[2],d,f,zero:st<=0.05,under:st>0.05&&f!=null&&f>0&&d<f,sup:st>0.05&&d<3}});
+  return {rs,zero:rs.filter(r=>r.zero).length,under:rs.filter(r=>r.under).length,sup:rs.filter(r=>r.sup).length,n:rs.length}; }
+const omsOf=k=>(D.asm&&D.asm.oms&&D.asm.oms[k])||null;
+function townStockCard(k,mini){ const s=stkOf(k), o=omsOf(k), m=o&&o.mo, l=o&&o.lt, om=(D.asm&&D.asm.omsm)||{};
+  return `<div class="card"><div class="at-h"><h2 style="margin:0;flex:1">${tt('Stock & OMS','Stock aur OMS')}</h2>${mini?`<button class="chip" data-stk="${k}">${tt('Details','Tafseel')} ›</button>`:''}</div>
+   <div class="sg"><div class="sb r"><b>${s.zero}</b><span>${tt('SKUs at zero','Zero stock SKU')}</span></div><div class="sb y"><b>${s.under}</b><span>${tt('Under OMS floor','Floor se kam')}</span></div>
+   <div class="sb"><b>${m&&m[0]?pc(m[1]/m[0]):'–'}</b><span>${tt('Dec OMS confirmed','Dec OMS confirm')}</span></div><div class="sb"><b>${m?f0(m[2]):'–'}</b><span>${tt('No stock (55) Ctn','No stock (55) Ctn')}</span></div></div>
+   ${l&&l[3]>0?`<p class="k4">K4 · ${om.last}: <b>${f0(l[3])} Ctn</b> ${tt('not confirmed — balance short','confirm nahi — balance kam')}</p>`:''}
+   <p class="note">${tt('Stock','Stock')} ${D.meta.stk} · ${tt('days = stock ÷ daily target; floor = OMS cover days','din = stock ÷ roz ka target; floor = OMS cover days')}</p></div>`; }
+function viewAsmStock(){
+  if(STKTOWN) return viewAsmStockTown();
+  const A=D.asm||{}, om=A.omsm||{}, towns=Object.keys(D.towns);
+  const tot=[0,0,0,0,0]; towns.forEach(k=>{const m=omsOf(k)&&omsOf(k).mo; if(m) for(let i=0;i<5;i++) tot[i]+=m[i]||0});
+  const k4=towns.map(k=>({k,l:omsOf(k)&&omsOf(k).lt})).filter(x=>x.l&&x.l[3]>0).sort((a,b)=>b.l[3]-a.l[3]);
+  let html=`<div class="ah"><div class="ah-l">K4 · ${tt('latest plan','latest plan')} ${om.last||''}</div>
+    ${k4.length?`<div class="k4l">${k4.map(x=>`<button class="k4b" data-st="${x.k}"><b>${D.towns[x.k].n}</b><span>${f0(x.l[3])} Ctn</span></button>`).join('')}</div>`:`<div class="ah-s" style="margin-top:6px">${tt('No K4 in the latest plan.','Latest plan mein koi K4 nahi.')}</div>`}
+    <div class="ah-g" style="margin-top:14px"><div><div class="ah-k">${tt('Dec ordered','Dec order')}</div><div class="ah-v">${f0(tot[0])}</div></div><div><div class="ah-k">${tt('Confirmed','Confirm')}</div><div class="ah-v">${f0(tot[1])}</div><div class="ah-s">${pc(tot[0]?tot[1]/tot[0]:null)}</div></div>
+    <div><div class="ah-k">55 · ${tt('No stock','Stock nahi')}</div><div class="ah-v">${f0(tot[2])}</div></div><div><div class="ah-k">K4 · A6/A1</div><div class="ah-v">${f0(tot[3])}</div><div class="ah-s">A6/A1 ${f0(tot[4])}</div></div></div>
+    <div class="ah-s" style="margin-top:8px">OMS ${om.first||''}–${om.last||''} · ${om.plans||0} plans · ${tt('ordered counts a re-ordered line again; confirmed Ctn are real.','dobara order hui line phir ginti hoti hai; confirmed Ctn asal hain.')}</div></div>`;
+  ATERRS.forEach(tr=>{ const ts=towns.filter(k=>D.towns[k].terr===tr); if(!ts.length) return;
+    html+=`<div class="card"><h2>${tr}</h2><div class="tw"><table class="cmp"><tr><th>${t('town')}</th><th>Zero</th><th>&lt;Floor</th><th>Conf %</th><th>55</th><th>K4</th></tr>`+
+     ts.map(k=>{const s=stkOf(k),o=omsOf(k),m=o&&o.mo,l=o&&o.lt;return `<tr class="click" data-st="${k}"><td class="nm" style="min-width:0"><b>${D.towns[k].n}</b> ›</td><td><span class="pill ${s.zero?'r':'n'}">${s.zero}</span></td><td><span class="pill ${s.under?'y':'n'}">${s.under}</span></td><td>${m&&m[0]?pc(m[1]/m[0]):'–'}</td><td>${m?f0(m[2]):'–'}</td><td>${l&&l[3]>0?`<b style="color:var(--bad)">${f0(l[3])}</b>`:'–'}</td></tr>`}).join('')+`</table></div></div>`; });
+  html+=`<p class="note">${tt('Stock','Stock')} ${D.meta.stk} · ${tt('Zero = SKUs with no stock · &lt;Floor = stock days below OMS cover days (not zero) · Conf % = Dec OMS confirmed ÷ ordered · 55 = Dec Ctn lost for no stock · K4 = latest plan','Zero = jin SKU ka stock nahi · &lt;Floor = stock din OMS cover days se kam (zero ke ilawa) · Conf % = Dec OMS confirm ÷ order · 55 = Dec mein stock na hone se lost Ctn · K4 = latest plan')} ${om.last||''}. ${tt('D.G Khan & Muzaffargarh: Core only.','D.G Khan aur Muzaffargarh: sirf Core.')}</p>`;
+  $('#main').innerHTML=html;
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{STKTOWN=b.dataset.st;render();window.scrollTo(0,0)});
+}
+function viewAsmStockTown(){
+  const k=STKTOWN, s=stkOf(k), o=omsOf(k), om=(D.asm&&D.asm.omsm)||{};
+  const code={'55':tt('no stock','stock nahi'),'K4':tt('balance short','balance kam'),'A6':tt('ahead of time','time se aage'),'A1':tt('above RSF','RSF se zyada')};
+  let html=`<button class="chip" id="sbk">← ${tt('All towns','Sab towns')}</button>`+townStockCard(k,false).replace(tt('Stock & OMS','Stock aur OMS'),D.towns[k].n+' · '+tt('Stock & OMS','Stock aur OMS'));
+  if(o&&o.top&&o.top.length) html+=`<div class="card"><h2>${tt('Not confirmed in plan','Plan mein confirm nahi')} · ${om.last}</h2><div class="tw"><table class="cmp"><tr><th>Item</th><th>${tt('Order','Order')}</th><th>${tt('Conf','Conf')}</th><th>${tt('Lost','Lost')}</th><th>Code</th></tr>`+
+    o.top.map(r=>`<tr><td class="nm">${esc(r[0])}</td><td>${f0(r[1])}</td><td>${f0(r[2])}</td><td><b>${f0(r[3])}</b></td><td>${r[4]}</td></tr>`).join('')+`</table></div><p class="note">${Object.entries(code).map(([c,w])=>c+' = '+w).join(' · ')}</p></div>`;
+  const rs=s.rs.slice().sort((a,b)=>(b.zero-a.zero)||(b.under-a.under)||(a.d/(a.f||1))-(b.d/(b.f||1)));
+  html+=`<div class="card"><h2>${tt('Stock by item','Item wise stock')}</h2><div class="tw"><table class="cmp"><tr><th>Item</th><th>${t('days')}</th><th>Floor</th><th>${t('ctn')}</th><th>Status</th></tr>`+
+    rs.map(r=>`<tr><td class="nm" style="min-width:0"><b>${esc(D.keys[r.k][0])}</b> ${abbr(D.keys[r.k][1])}</td><td>${r.zero?'0':r.d.toFixed(1)}</td><td>${r.f!=null?r.f:'–'}</td><td>${f1(r.st)}</td><td><span class="pill ${r.zero?'r':r.under?'y':'g'}">${r.zero?tt('Zero','Zero'):r.under?'&lt;Floor':'OK'}</span></td></tr>`).join('')+`</table></div></div>`;
+  $('#main').innerHTML=html; $('#sbk').onclick=()=>{STKTOWN=null;render();window.scrollTo(0,0)};
+}
+// ---- key outlets ----
+function viewKO(){
+  const K=D.asm&&D.asm.ko; if(!K){ $('#main').innerHTML=`<div class="card empty">${t('none')}</div>`; return; }
+  const S=K.sum, a=S[0], dd=v=>(v>0?'+':'')+(+v).toFixed(2);
+  const ST=[['Dropping',tt('Dropping','Kam ho rahe'),'r'],['Not billed yet',tt('Not billed','Bill nahi'),'r'],['Flat',tt('Flat','Barabar'),'n'],['Developing',tt('Developing','Barh rahe'),'g']];
+  let html=`<div class="ah"><div class="ah-top"><div style="flex:1"><div class="ah-l">${tt('Key outlets','Key outlets')} · ${a[1]}</div><div class="ah-s">${tt('Brands per outlet · Dec = first','Brands per outlet · Dec = pehle')} ${D.meta.N} ${tt('selling days','selling din')}</div></div></div>
+   <div class="ah-g3"><div><div class="ah-k">${tt('LY → YTD','LY → YTD')}</div><div class="ah-v">${a[2].toFixed(2)} → ${a[3].toFixed(2)}</div><div class="ah-s">${dd(a[3]-a[2])}</div></div>
+   <div><div class="ah-k">${tt('Last Dec → Dec','Pichla Dec → Dec')}</div><div class="ah-v">${a[10].toFixed(2)} → ${a[11].toFixed(2)}</div><div class="ah-s">${dd(a[11]-a[10])}</div></div>
+   <div><div class="ah-k">${tt('YTD same days → Dec','YTD same din → Dec')}</div><div class="ah-v">${a[4].toFixed(2)} → ${a[5].toFixed(2)}</div><div class="ah-s">${dd(a[5]-a[4])}</div></div></div>
+   <div class="kst">${ST.map(([v,l],i)=>`<button class="kb ${KOF.st===v?'on':''}" data-kst="${v}"><b>${a[6+[2,3,1,0][i]]}</b><span>${l}</span></button>`).join('')}</div></div>`;
+  html+=`<div class="card"><h2>${tt('By territory','Territory wise')}</h2><div class="tw"><table class="cmp"><tr><th></th><th>${tt('Outlets','Outlets')}</th><th>YTD</th><th>Dec</th><th>±YTD</th><th>±LY</th></tr>`+
+    S.slice(1).map(r=>{const sub=r[0]==='MO outlets'||r[0]==='OB outlets';return `<tr${sub?'':' style="font-weight:700"'}><td class="nm"${sub?' style="padding-left:18px;color:var(--muted)"':''}>${esc(r[0].replace(/\s+\(.*\)/,'').replace(' outlets',''))}</td><td>${r[1]}</td><td>${r[4].toFixed(2)}</td><td>${r[5].toFixed(2)}</td><td style="color:${r[5]>=r[4]?'var(--good)':'var(--bad)'}">${dd(r[5]-r[4])}</td><td style="color:${r[11]>=r[10]?'var(--good)':'var(--bad)'}">${dd(r[11]-r[10])}</td></tr>`}).join('')+`</table></div><p class="note">${tt('Brands per outlet. YTD = first 22 selling days of Jul–Nov; ±LY = vs last December same days. D.G Khan & Muzaffargarh out of 11 Core brands; Layyah out of 26.','Brands per outlet. YTD = Jul–Nov ke pehle 22 selling din; ±LY = pichle December ke same din se. D.G Khan aur Muzaffargarh 11 Core brands mein se; Layyah 26 mein se.')}</p></div>`;
+  const C=K.cols.reduce((o,c,i)=>(o[c]=i,o),{});
+  let R=K.rows.filter(r=>(!KOF.st||r[C.status]===KOF.st)&&(!KOF.tr||r[C.terr]===KOF.tr)&&(!KOF.mo||r[C.mo]===KOF.mo));
+  R.sort((x,y)=>(x[C.chB]??0)-(y[C.chB]??0)||(x[C.chC]??0)-(y[C.chC]??0));
+  const mc={}; R.forEach(r=>String(r[C.miss]||'').split(',').map(s=>s.trim()).filter(Boolean).forEach(b=>mc[b]=(mc[b]||0)+1));
+  const top=Object.entries(mc).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const chip=(k,v,l)=>`<button class="chip" data-kf="${k}" data-kv="${v}" aria-pressed="${KOF[k]===v}">${l}</button>`;
+  html+=`<div class="card"><div class="chips">${chip('st','',t('all'))}${ST.map(([v,l])=>chip('st',v,l)).join('')}</div>
+   <div class="chips" style="margin-top:6px">${chip('tr','',tt('All territories','Sab territories'))}${ATERRS.map(x=>chip('tr',x,x)).join('')}</div>
+   <div class="chips" style="margin-top:6px">${chip('mo','',tt('MO + OB','MO + OB'))}${chip('mo','MO','MO')}${chip('mo','OB','OB')}</div>
+   ${top.length?`<p class="note" style="margin-top:10px">${tt('Regular brands not bought in Dec (outlets):','Regular brands jo Dec mein nahi liye (outlets):')}</p><div class="t2" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${top.map(([b,n])=>`<span class="pill r">${esc(b)} ${n}</span>`).join('')}</div>`:''}</div>`;
+  html+=`<div class="card"><h2>${R.length} ${tt('outlets','outlets')}</h2>`+(R.length?R.slice(0,KOF.n).map(r=>{const ob=r[C.ob], on=D.obs[ob]?D.obs[ob].n:'';const stc=r[C.status]==='Developing'?'g':r[C.status]==='Flat'?'n':'r';
+    return `<div class="shop"><div class="t"><b>${esc(r[C.name])}</b><span class="pill ${stc}">${esc((ST.find(s=>s[0]===r[C.status])||[0,r[C.status]])[1])}</span></div>
+     <div class="m">${D.towns[r[C.dist]]?D.towns[r[C.dist]].n:''} · ${r[C.mo]}${r[C.route]?' '+esc(r[C.route]):''} · ${esc(on)} (${esc(ob)})</div>
+     <div class="m">${tt('Brands','Brands')} ${r[C.avgB]??'–'} → <b>${r[C.decB]??'–'}</b> (${r[C.chB]>0?'+':''}${r[C.chB]??'–'}) · Ctn ${r[C.avgC]??'–'} → <b>${r[C.decC]??'–'}</b> · ${tt('last bill','aakhri bill')} ${esc(r[C.last]||'–')}</div>
+     ${r[C.miss]?`<div class="m">${tt('Not bought in Dec','Dec mein nahi liya')}: <b>${esc(r[C.miss])}</b></div>`:''}</div>`}).join('')+(R.length>KOF.n?`<button class="chip" id="kmore" style="margin-top:10px">${tt('Show more','Aur dikhao')} (${R.length-KOF.n})</button>`:''):`<p class="empty">${t('none')}</p>`)+`</div>`;
+  $('#main').innerHTML=html;
+  document.querySelectorAll('[data-kst]').forEach(b=>b.onclick=()=>{KOF.st=b.dataset.kst;KOF.n=60;render()});
+  document.querySelectorAll('[data-kf]').forEach(b=>b.onclick=()=>{KOF[b.dataset.kf]=b.dataset.kv;KOF.n=60;render()});
+  const mb=$('#kmore'); if(mb) mb.onclick=()=>{KOF.n+=100;render()};
 }
 
 (window.__D?Promise.resolve(window.__D):fetch('data.json').then(r=>r.json())).then(async j=>{
