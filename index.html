@@ -108,6 +108,7 @@ input.pw{width:100%;font:600 18px var(--font-body);letter-spacing:.15em;padding:
 /* ASM dashboard */
 nav.tabs button[hidden]{display:none}
 table.cmp{font-size:12.5px}table.cmp th{font-size:10.5px;padding:6px 4px}table.cmp td{padding:7px 4px}table.cmp td.nm{min-width:92px}
+button.atb{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}button.atb .go{color:var(--accent);font-weight:700;font-size:22px;margin-left:2px}
 .ah{background:var(--hdr);color:#fff;border-radius:16px;padding:16px;display:grid;gap:2px}
 .ah-top{display:flex;gap:10px;align-items:flex-start}
 .ah-l{font-family:var(--font-head);font-size:20px;font-weight:700;line-height:1.2}
@@ -204,7 +205,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 function setLang(l){L=l;store.set('lang',l);$('#lg-en').setAttribute('aria-pressed',l==='en');$('#lg-ru').setAttribute('aria-pressed',l==='ru');render()}
 $('#lg-en').onclick=()=>setLang('en'); $('#lg-ru').onclick=()=>setLang('ru');
 $('#who').onclick=()=>{U=null;store.set('user',null);lockOut();render()};
-document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{V=b.dataset.v;OPENOB=null;DET=null;DB='';PHV=false;OPENTOWN=null;STKTOWN=null;render();window.scrollTo(0,0)});
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{V=b.dataset.v;OPENOB=null;DET=null;DB='';PHV=false;OPENTOWN=null;OPENTERR=null;STKTOWN=null;render();window.scrollTo(0,0)});
 
 // ---------- password unlock (data slice per user, AES-GCM + PBKDF2) ----------
 const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -711,7 +712,7 @@ function viewStock(){
 
 // ---------- ASM dashboard (login ASM-DGK only; data D.asm is only in the ASM slice) ----------
 const tt=(en,ru)=>L==='en'?en:ru;
-let OPENTOWN=null, STKTOWN=null, KOF={st:'Dropping',tr:'',mo:'',n:60};
+let OPENTOWN=null, OPENTERR=null, STKTOWN=null, KOF={st:'Dropping',tr:'',mo:'',n:60};
 const ATERRS=['DG Khan','Layyah','Muzaffargarh'];
 const obsOfTown=k=>Object.keys(D.obs).filter(c=>D.obs[c].d===k);
 function posOf(list){ // Target, Booked, Req/day (net), Now/day for a set of OBs, business filter HG
@@ -732,28 +733,37 @@ function asmHero(p,title,sub,sel){
    <div><div class="ah-k">${tt('Current / day','Abhi roz')}</div><div class="ah-v2 ${ok?'ok':'bad'}">${f0(p.now)} ${ok?'▲':'▼'}</div></div>
    <div><div class="ah-k">${tt('Gap','Gap')} Ctn</div><div class="ah-v2">${f0(Math.max(0,p.t-p.s))}</div></div></div></div>`;
 }
+function terrRows(tr){ return Object.keys(D.towns).filter(k=>D.towns[k].terr===tr).map(k=>({k,p:posOf(obsOfTown(k))})).sort((a,b)=>(a.p.i??9)-(b.p.i??9)); }
 function viewAsmHome(){
   if(DET==='tgt') return viewTarget(OPENOB?[OPENOB]:OPENTOWN?obsOfTown(OPENTOWN):scopeOBs());
   if(DET) return viewDetail(OPENOB||U.c);
   if(OPENOB) return obDetail();
   if(OPENTOWN) return viewAsmTown();
+  if(OPENTERR) return viewAsmTerr();
   const all=scopeOBs(), A=posOf(all);
   let html=asmHero(A,'DG Khan Area',`${D.meta.N} ${tt('selling days','selling din')} · ${pc(D.meta.TG)} ${t('tgone')} · ${D.meta.REM} ${tt('days left','din baqi')}`,true);
   ATERRS.forEach(tr=>{
     const towns=Object.keys(D.towns).filter(k=>D.towns[k].terr===tr); if(!towns.length) return;
     const p=posOf(all.filter(c=>D.towns[D.obs[c].d].terr===tr));
-    const rows=towns.map(k=>({k,p:posOf(obsOfTown(k))})).sort((a,b)=>(a.p.i??9)-(b.p.i??9));
-    html+=`<div class="card at"><div class="at-h"><div style="flex:1;min-width:0"><h2 style="margin:0">${tr}</h2><div class="note">${f0(p.s)} / ${f0(p.t)} Ctn · ${pc(p.a)}</div></div><span class="pill ${cls(p.i)} lg">${ix(p.i)}</span></div>
-     <div class="at-k"><div><span>${tt('Req / day','Roz chahiye')}</span><b>${f0(p.need)}</b></div><div><span>${tt('Now / day','Abhi roz')}</span><b class="${p.now>=p.need?'ok':'bad'}">${f0(p.now)}</b></div><div><span>${tt('Gap','Gap')}</span><b>${f0(Math.max(0,p.t-p.s))}</b></div></div>
-     <div class="tl">${rows.map(({k,p})=>`<button class="trw" data-town="${k}"><span class="tn"><b>${D.towns[k].n}</b><small>${f0(p.s)} / ${f0(p.t)} · ${pc(p.a)} · ${tt('req','chahiye')} ${f0(p.need)} · ${tt('now','abhi')} ${f0(p.now)}</small></span><span class="pill ${cls(p.i)}">${ix(p.i)}</span><span class="go">›</span></button>`).join('')}</div></div>`;
+    const red=terrRows(tr).filter(x=>x.p.i!=null&&x.p.i<0.88).length;
+    html+=`<button class="card at atb" data-terr="${tr}"><div class="at-h"><div style="flex:1;min-width:0"><h2 style="margin:0">${tr}</h2><div class="note">${f0(p.s)} / ${f0(p.t)} Ctn · ${pc(p.a)} · ${towns.length} towns${red?` · <b style="color:var(--bad)">${red} ${tt('behind','peeche')}</b>`:''}</div></div><span class="pill ${cls(p.i)} lg">${ix(p.i)}</span><span class="go">›</span></div>
+     <div class="at-k"><div><span>${tt('Req / day','Roz chahiye')}</span><b>${f0(p.need)}</b></div><div><span>${tt('Now / day','Abhi roz')}</span><b class="${p.now>=p.need?'ok':'bad'}">${f0(p.now)}</b></div><div><span>${tt('Gap','Gap')}</span><b>${f0(Math.max(0,p.t-p.s))}</b></div></div></button>`;
   });
-  html+=`<p class="note">${tt('Tap a town to open its order bookers.','Town par tap karein, us ke order bookers khul jayenge.')} Index = Ach % ÷ ${t('tgone')}: ≥ 0.97 ${tt('on track','theek')} · 0.88–0.97 ${tt('watch','dhyan')} · &lt; 0.88 ${tt('behind','peeche')}.</p>`;
+  html+=`<p class="note">${tt('Tap a territory → its towns → a town → its order bookers.','Territory par tap karein → us ke towns → town → us ke order bookers.')} Index = Ach % ÷ ${t('tgone')}: ≥ 0.97 ${tt('on track','theek')} · 0.88–0.97 ${tt('watch','dhyan')} · &lt; 0.88 ${tt('behind','peeche')}.</p>`;
   $('#main').innerHTML=html; bindTiles();
+  document.querySelectorAll('[data-terr]').forEach(b=>b.onclick=()=>{OPENTERR=b.dataset.terr;render();window.scrollTo(0,0)});
+}
+function viewAsmTerr(){
+  const tr=OPENTERR, list=scopeOBs().filter(c=>D.towns[D.obs[c].d].terr===tr), p=posOf(list), rows=terrRows(tr);
+  let html=`<button class="chip" id="rbk">← DG Khan Area</button>`+asmHero(p,tr,`${rows.length} towns · ${list.length} OBs · ${pc(D.meta.TG)} ${t('tgone')}`,true);
+  html+=`<div class="card"><h2>${t('towns')}</h2><p class="note">${tt('Worst index first. Tap a town to open its order bookers.','Sab se kam index upar. Town par tap karein, us ke order bookers khulenge.')}</p><div class="tl" style="margin-top:8px">${rows.map(({k,p})=>`<button class="trw" data-town="${k}"><span class="tn"><b>${D.towns[k].n}</b><small>${f0(p.s)} / ${f0(p.t)} · ${pc(p.a)} · ${tt('req','chahiye')} ${f0(p.need)} · ${tt('now','abhi')} ${f0(p.now)}</small></span><span class="pill ${cls(p.i)}">${ix(p.i)}</span><span class="go">›</span></button>`).join('')}</div></div>`;
+  $('#main').innerHTML=html; bindTiles();
+  $('#rbk').onclick=()=>{OPENTERR=null;render();window.scrollTo(0,0)};
   document.querySelectorAll('[data-town]').forEach(b=>b.onclick=()=>{OPENTOWN=b.dataset.town;render();window.scrollTo(0,0)});
 }
 function viewAsmTown(){
   const k=OPENTOWN, list=obsOfTown(k), p=posOf(list);
-  let html=`<button class="chip" id="tbk">← ${tt('All towns','Sab towns')}</button>`+asmHero(p,D.towns[k].n,`${D.towns[k].terr} · ${list.length} OBs · ${pc(D.meta.TG)} ${t('tgone')}`,true);
+  let html=`<button class="chip" id="tbk">← ${OPENTERR||tt('All towns','Sab towns')}</button>`+asmHero(p,D.towns[k].n,`${D.towns[k].terr} · ${list.length} OBs · ${pc(D.meta.TG)} ${t('tgone')}`,true);
   const rows=list.map(c=>({c,p:posOf([c])})).filter(z=>z.p.t>0||z.p.s>0).sort((a,b)=>(a.p.i??9)-(b.p.i??9));
   html+=`<div class="card"><h2>${t('obs')}</h2><p class="note">${t('tapob')}</p><div class="tw"><table class="cmp"><tr><th>OB</th><th>${t('target')}</th><th>Booked</th><th>Index</th><th>${tt('Req/day','Chahiye')}</th><th>${tt('Now/day','Abhi')}</th></tr>`+
    rows.map(({c,p})=>{const x=D.obs[c];return `<tr class="click" data-ob="${c}"><td class="nm"><b>${esc(x.n)}</b><br><span class="note">${c} · Call ${pc(x.cp)}</span></td><td>${f0(p.t)}</td><td>${f0(p.s)}</td><td><span class="pill ${cls(p.i)}">${ix(p.i)}</span></td><td><b>${f1(p.need)}</b></td><td>${f1(p.now)}</td></tr>`}).join('')+`</table></div></div>`;
