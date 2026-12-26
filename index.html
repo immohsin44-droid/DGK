@@ -178,10 +178,10 @@ function lockOut(){ UNL=false; store.set('pw',null); if(ENC) D=lockedD(); }
 function scopeOBs(){ // OBs visible in lists for this user
   if(!U) return [];
   if(U.r==='ob') return [U.c];
-  return Object.keys(D.obs).filter(c=>U.r==='dist'?D.obs[c].d===U.c:D.towns[D.obs[c].d].terr===U.c);
+  return Object.keys(D.obs).filter(c=>U.r==='asm'?true:U.r==='dist'?D.obs[c].d===U.c:D.towns[D.obs[c].d].terr===U.c);
 }
 function dataOBs(){ return OPENOB?[OPENOB]:scopeOBs(); }
-function scopeTowns(){ if(U.r==='ob') return [D.obs[U.c].d]; if(U.r==='dist') return [U.c]; return Object.keys(D.towns).filter(k=>D.towns[k].terr===U.c); }
+function scopeTowns(){ if(U.r==='ob') return [D.obs[U.c].d]; if(U.r==='dist') return [U.c]; if(U.r==='asm') return Object.keys(D.towns); return Object.keys(D.towns).filter(k=>D.towns[k].terr===U.c); }
 function sumOB(list){ let tg=0,s=0; list.forEach(c=>{tg+=D.obs[c].t||0;s+=D.obs[c].s||0}); return {t:tg,s}; }
 function keyMatch(k){ const K=D.keys[k]; return (!SEL.b||K[0]===SEL.b)&&(!SEL.p||K[1]===SEL.p); }
 function idxOf(t_,s_){ return t_>0? (s_/t_)/D.meta.TG : null; }
@@ -193,16 +193,17 @@ function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>{b.querySelector('span').textContent=t(b.dataset.v);b.setAttribute('aria-selected',b.dataset.v===V)});
   if(!U||!validUser()||(ENC&&!UNL)){ $('#tabs').hidden=true; $('#who').hidden=true; $('#sub').textContent=`${t('data')} ${D.meta.last}`; return renderLogin(); }
   $('#tabs').hidden=false; $('#who').hidden=false; $('#who').textContent=t('change');
-  const nm = U.r==='ob'? D.obs[U.c].n+' · '+D.towns[D.obs[U.c].d].n : U.r==='dist'? D.towns[U.c].n+' · '+t('dist') : U.c+' · TSM';
+  const nm = U.r==='ob'? D.obs[U.c].n+' · '+D.towns[D.obs[U.c].d].n : U.r==='dist'? D.towns[U.c].n+' · '+t('dist') : U.r==='asm'? 'DG Khan Area · ASM' : U.c+' · TSM';
   $('#nm').textContent = nm;
   $('#sub').textContent = `${t('data')} ${D.meta.last} · ${pc(D.meta.TG)} ${t('tgone')}`;
   (({home:viewHome,brands:viewHome,route:viewRoute,stock:viewStock,merch:viewMerch})[V]||viewHome)();
 }
-function validUser(){ return U && (U.r==='ob'?!!D.obs[U.c]:U.r==='dist'?!!D.towns[U.c]:['DG Khan','Layyah','Muzaffargarh'].includes(U.c)); }
+function validUser(){ return U && (U.r==='asm'?U.c==='Area':U.r==='ob'?!!D.obs[U.c]:U.r==='dist'?!!D.towns[U.c]:['DG Khan','Layyah','Muzaffargarh'].includes(U.c)); }
 
 const TSMID={'TSM-DGK':'DG Khan','TSM-LYH':'Layyah','TSM-MZG':'Muzaffargarh'};
-function idOf(u){ if(!u) return ''; if(u.r==='tsm') return Object.keys(TSMID).find(k=>TSMID[k]===u.c)||''; return u.c; }
+function idOf(u){ if(!u) return ''; if(u.r==='asm') return 'ASM-DGK'; if(u.r==='tsm') return Object.keys(TSMID).find(k=>TSMID[k]===u.c)||''; return u.c; }
 function userFromId(id){ id=(id||'').trim().toUpperCase().replace(/\s+/g,'');
+  if(id==='ASM-DGK') return {r:'asm',c:'Area'};
   if(TSMID[id]) return {r:'tsm',c:TSMID[id]};
   if(D.obs[id]) return {r:'ob',c:id};
   if(D.towns[id]) return {r:'dist',c:id};
@@ -212,7 +213,7 @@ function renderLogin(){
   let st={id:idOf(U),pw:'',rem:true};
   const draw=()=>{
     const u=userFromId(st.id);
-    const who=u?(u.r==='ob'?esc(D.obs[u.c].n)+' · '+D.towns[D.obs[u.c].d].n:u.r==='dist'?D.towns[u.c].n+' · '+t('dist'):u.c+' · TSM'):'';
+    const who=u?(u.r==='ob'?esc(D.obs[u.c].n)+' · '+D.towns[D.obs[u.c].d].n:u.r==='dist'?D.towns[u.c].n+' · '+t('dist'):u.r==='asm'?'DG Khan Area · ASM':u.c+' · TSM'):'';
     $('#main').innerHTML=`<div class="card login"><h2>${t('signin')}</h2>
      <label class="f">${t('uid')}<input class="pw" id="l-id" autocapitalize="characters" autocomplete="username" spellcheck="false" maxlength="14" placeholder="D0651OB7" value="${esc(st.id||'')}"></label>
      ${who?`<p class="okid">✓ ${who}</p>`:(st.id&&st.id.length>=5?`<p class="err">${t('badid')}</p>`:'')}
@@ -288,8 +289,8 @@ function viewHome(){
   }
   if(OPENOB){ return obDetail(); }
   const list=scopeOBs(); const towns=scopeTowns();
-  let html=summaryCard(list, U.r==='dist'?D.towns[U.c].n:U.c+' '+t('terr'));
-  if(U.r==='tsm'){
+  let html=summaryCard(list, U.r==='dist'?D.towns[U.c].n:U.r==='asm'?'DG Khan Area':U.c+' '+t('terr'));
+  if(U.r==='tsm'||U.r==='asm'){
     html+=`<div class="card"><h2>${t('towns')}</h2><div class="tw"><table><tr><th>${t('town')}</th><th>${t('target')}</th><th>${t('sale')}</th><th>${t('ach')}</th><th>${t('index')}</th></tr>`+
      towns.map(k=>{const l=list.filter(c=>D.obs[c].d===k);const s=tsOf(l);const i=idxOf(s.t,s.s);return {k,s,i}}).sort((a,b)=>(a.i??9)-(b.i??9))
      .map(({k,s,i})=>`<tr><td>${D.towns[k].n}</td><td>${f0(s.t)}</td><td>${f0(s.s)}</td><td>${pc(s.t?s.s/s.t:null)}</td><td><span class="pill ${cls(i)}">${ix(i)}</span></td></tr>`).join('')+`</table></div></div>`;
