@@ -4,6 +4,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>DGK Team App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1b2b4b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -156,7 +160,7 @@ b.ok{color:var(--good)} b.bad{color:var(--bad)}
   <h1 id="ttl"><span class="brand">EBM · DG Khan Area</span><span id="nm">DGK Team</span><small id="sub">Loading…</small></h1>
   <div class="lang" role="group" aria-label="Language"><button id="lg-en" type="button">EN</button><button id="lg-ru" type="button">Urdu</button></div>
   <button class="iconbtn" id="who" type="button" hidden></button>
-</div></header>
+</div><div id="netbar" hidden style="background:var(--warn-bg);color:var(--warn);font-size:13px;font-weight:600;text-align:center;padding:5px 10px"></div></header>
 <main class="wrap" id="main"><div class="card empty">Loading…</div></main>
 <nav class="tabs" id="tabs" hidden><div class="in" role="tablist">
   <button role="tab" data-v="home" id="tb-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span></span></button>
@@ -591,14 +595,22 @@ async function upAll(){try{const db=await UPDB.open();return await new Promise(r
 let UPS=store.get('ups')||{}, UPBUSY=false;
 function upMark(k,v){ UPS[k]=v; const lim=pktDay(8); Object.keys(UPS).forEach(x=>{if(String(x).slice(0,10)<lim)delete UPS[x]}); store.set('ups',UPS); upPaint(); }
 function upPaint(){ document.querySelectorAll('[data-ups]').forEach(el=>{const v=UPS[el.dataset.ups]; el.textContent=v==='ok'?t('upok'):v==='wait'?t('upw'):''; el.classList.toggle('ok',v==='ok')}); }
-async function upFlush(){ const c=drv(); if(UPBUSY||!c.u||!navigator.onLine) return; UPBUSY=true;
+async function cfgSave(c){ try{ if(!c.u||cfgSave.k===c.u+c.k) return; const db=await new Promise((res,rej)=>{const q=indexedDB.open('dgk_cfg',1);q.onupgradeneeded=()=>q.result.createObjectStore('c');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}); await new Promise(res=>{const tx=db.transaction('c','readwrite');tx.objectStore('c').put({u:c.u,k:c.k},'drv');tx.oncomplete=res;tx.onerror=res}); cfgSave.k=c.u+c.k; }catch(e){} }
+async function netPaint(){ const el=document.getElementById('netbar'); if(!el) return; let n=0; try{ n=(await upAll()).filter(([k,it])=>it&&it.p&&it.p.kind!=='m').length; }catch(e){}
+  const off=!navigator.onLine; el.hidden=!off&&!n; el.textContent=(off?'📴 '+t('netOff'):'')+(off&&n?' · ':'')+(n?'📤 '+n+' '+t('netWait'):''); }
+async function upReconcile(){ const q=new Set((await upAll()).map(x=>x[0])); let ch=false; Object.keys(UPS).forEach(k=>{ if(UPS[k]==='wait'&&!q.has(k)){UPS[k]='ok';ch=true;} }); if(ch){ store.set('ups',UPS); upPaint(); } netPaint(); }
+async function upFlush(){ const c=drv(); cfgSave(c); if(UPBUSY||!c.u||!navigator.onLine){ netPaint(); return; } UPBUSY=true;
   try{ const all=await upAll(); for(const [k,it] of all){
       try{ const r=await fetch(c.u,{method:'POST',body:JSON.stringify(Object.assign({key:c.k},it.p))}); const j=await r.json(); if(!j||!j.ok) throw new Error(j&&j.err);
         await upDel(k); if(it.p.kind!=='m') upMark(k,'ok'); }
       catch(e){ if(it.p.kind!=='m') upMark(k,'wait'); if(!navigator.onLine) break; it.n=(it.n||0)+((e&&/^(fields|key)$/.test(e.message))?0:1); if(it.n>20||Date.now()-(it.t||Date.now())>7*864e5) await upDel(k); else await upPut(k,it); } } }
-  finally{ UPBUSY=false; } }
-async function upQueue(k,p){ if(!drv().u) return; try{ await upPut(k,{p,t:Date.now()}); upMark(k,'wait'); upFlush(); }catch(e){} }
-window.addEventListener('online',upFlush); setInterval(upFlush,60000);
+  finally{ UPBUSY=false; upReconcile(); } }
+async function upQueue(k,p){ if(!drv().u) return; try{ await upPut(k,{p,t:Date.now()}); upMark(k,'wait'); netPaint();
+    try{ const r=await navigator.serviceWorker.ready; if(r.sync) r.sync.register('dgk-up').catch(()=>{}); }catch(e){}
+    upFlush(); }catch(e){} }
+window.addEventListener('online',()=>{netPaint();upFlush()}); window.addEventListener('offline',netPaint); setInterval(upFlush,60000);
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); navigator.serviceWorker.addEventListener('message',e=>{ if(e.data&&e.data.t==='sent') upReconcile(); }); }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') upFlush(); }); setTimeout(upFlush,3000);
 // ---------- photos view (TSM / distributor / OB): photos sent from the phones ----------
 let PHV=false, PHDAY=null, PHTOK=0; const THC={};
 async function drvGet(qs){ const c=drv(); const r=await fetch(c.u+(c.u.includes('?')?'&':'?')+'key='+encodeURIComponent(c.k)+'&'+qs); const j=await r.json(); if(!j||!j.ok) throw new Error(j&&j.err); return j; }
@@ -850,13 +862,15 @@ function viewKO(){
 }
 
 // ---------- merchandiser (login MER-LYH): route, shop visit with photos + GPS + checklist + missing MSL; monitoring for ASM / TSM-LYH ----------
-Object.assign(T.en,{merT:'Merchandiser',merRt:'Today’s route',merShops:'shops',merDone:'done',merTap:'Tap a shop to open the visit. Take the before photo when you arrive and the after photo when the shelf is done. Location is saved with each photo.',
+Object.assign(T.en,{netOff:'Offline · showing data saved on this phone',netQ:'to send',netWait:'photos/visits waiting',
+ merT:'Merchandiser',merRt:'Today’s route',merShops:'shops',merDone:'done',merTap:'Tap a shop to open the visit. Take the before photo when you arrive and the after photo when the shelf is done. Location is saved with each photo.',
   merMap:'Map',merBc:'Brand count',merCtn:'Ctn',lyJN:'LY Jul–Nov',ytdJN:'Jul–Nov',lyDec:'LY Dec',decM:'Dec',merMsl:'Must-stock items',merMslN:'Tap an item that is NOT on the shelf (it turns red). Green = shop bought it this month · Yellow = bought Sep–Nov, not this month · Grey = not bought.',
   merMiss:'Not on shelf',merClosed:'Shop closed today',merSaved:'Visit saved online ✓',merWait:'Saved on phone, sending when internet is on',merGps:'from shop',merNoGps:'no location',merGpsOn:'Turn on location (GPS) for the photo.',
   merChk:['EBM gets its shelf space','Sooper / Rio facing front','Price tag / POSM in place','Expiry checked','Must-stock items on shelf'],
   merMon:'Merchandiser visits',merMonN:'From the photos and visit records sent by the merchandiser’s phone.',merDev:'Brand development',merDevN:'150 merchandised shops. Brand count = company brands bought (PIK split into Party and Peanut Pik & Pista). Jul–Nov = average of the same first days of each month as December so far. Dec and LY Dec = same days.',
   merPlan:'Planned',merVis:'Visited',merPh:'Before + after',merGpsOk:'GPS ≤150 m',merAvgCk:'Checklist',merMin:'Min in shop',merOff:'not on plan for this day',merNotV:'Not visited',merDevS:'Developing',merFlat:'Flat',merDrop:'Dropping',merByDay:'By route day',merDropL:'Dropping shops (Dec vs Jul–Nov avg)',merTotal:'Month to date',merOpen:'Open',merNoVis:'No visits sent yet. App visits count',merFrom:'from',merSince:'since'});
-Object.assign(T.ru,{merT:'Merchandiser',merRt:'Aaj ka route',merShops:'shops',merDone:'mukammal',merTap:'Visit kholne ke liye shop par tap karein. Shop pahunch kar pehle (before) photo lein, shelf theek karne ke baad (after) photo. Har photo ke saath location save hoti hai.',
+Object.assign(T.ru,{netOff:'Internet nahi · phone mein save data dikh raha hai',netQ:'bhejni baqi',netWait:'photos/visits bhejni baqi',
+ merT:'Merchandiser',merRt:'Aaj ka route',merShops:'shops',merDone:'mukammal',merTap:'Visit kholne ke liye shop par tap karein. Shop pahunch kar pehle (before) photo lein, shelf theek karne ke baad (after) photo. Har photo ke saath location save hoti hai.',
   merMap:'Naqsha',merBc:'Brand count',merCtn:'Ctn',lyJN:'LY Jul–Nov',ytdJN:'Jul–Nov',lyDec:'LY Dec',decM:'Dec',merMsl:'Must-stock items',merMslN:'Jo item shelf par NAHI hai us par tap karein (laal ho jayega). Hara = shop ne is mahine liya · Peela = Sep–Nov mein liya, is mahine nahi · Grey = nahi liya.',
   merMiss:'Shelf par nahi',merClosed:'Aaj shop band thi',merSaved:'Visit online save ho gayi ✓',merWait:'Phone mein save hai, internet aate hi chali jayegi',merGps:'shop se',merNoGps:'location nahi mili',merGpsOn:'Photo ke liye location (GPS) on karein.',
   merChk:['EBM ko shelf par jagah mili','Sooper / Rio samne (front facing)','Price tag / POSM laga','Expiry check ki','Must-stock items shelf par'],
@@ -913,7 +927,7 @@ async function viewMerShop(c){
       return `<button class="pill ${miss?'r':k==='2'?'g':k==='1'?'y':'n'}" data-mi="${i}" style="margin:3px 3px 0 0;border:0;cursor:pointer;font:inherit;font-size:13px;${miss?'text-decoration:line-through':''}">${esc(m)}</button>`}).join('')}</div>
     ${s.miss.length?`<p class="note"><b>${t('merMiss')} (${s.miss.length}):</b> ${s.miss.map(i=>esc(D.mer.msl[i])).join(', ')}</p>`:''}</div>
    <div class="card"><div style="display:grid;gap:8px">${t('merChk').map((l,i)=>`<label class="chk" style="color:var(--fg);font-size:15px"><input type="checkbox" data-mc="${i}" ${s.ck[i]?'checked':''}> ${l}</label>`).join('')}</div>
-    <p class="note"><i class="ups" data-ups="${base}|v"></i></p></div>`;
+    <p class="note" style="font-weight:600" data-ups="${base}|v"></p></div>`;
   upPaint(); const vs=UPS[base+'|v']; if(vs) $('[data-ups="'+base+'|v"]').textContent=vs==='ok'?t('merSaved'):t('merWait');
   $('#mer-bk').onclick=()=>{MERSHOP=null;render();window.scrollTo(0,0)};
   $('#mer-cl').onchange=e=>{s.closed=e.target.checked?1:0;merSave(c);render()};
