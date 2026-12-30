@@ -243,7 +243,7 @@ function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>{b.querySelector('span').textContent=t(b.dataset.v);b.setAttribute('aria-selected',b.dataset.v===V)});
   if(!U||!validUser()||(ENC&&!UNL)){ $('#tabs').hidden=true; $('#who').hidden=true; $('#sub').textContent=`${t('data')} ${D.meta.last}`; return renderLogin(); }
   $('#tabs').hidden=false; $('#who').hidden=false; $('#who').textContent=t('change');
-  const nm = U.r==='ob'? D.obs[U.c].n+' · '+D.towns[D.obs[U.c].d].n : U.r==='dist'? D.towns[U.c].n+' · '+t('dist') : U.r==='asm'? 'DG Khan Area · ASM' : U.r==='mer'? (D.mer?D.mer.n:'')+' · '+t('merT')+' · Layyah' : U.c+' · TSM';
+  const nm = U.r==='ob'? D.obs[U.c].n+' · '+D.towns[D.obs[U.c].d].n : U.r==='dist'? D.towns[U.c].n+' · '+t('dist') : U.r==='asm'? 'DG Khan Area · ASM' : U.r==='mer'? (D.mer?D.mer.n+' · '+t('merT')+' · '+(D.mer.terr||''):'') : U.c+' · TSM';
   $('#nm').textContent = nm;
   $('#sub').textContent = `${t('data')} ${D.meta.last} · ${pc(D.meta.TG)} ${t('tgone')}`;
   if(U.r==='mer'){ $('#tb-ko').hidden=true; $('#tb-route').hidden=true; $('#tb-stock').hidden=true; if(!['home','merch'].includes(V)) V='home'; return (V==='merch'?viewMerMon:viewMerHome)(); }
@@ -1014,11 +1014,13 @@ function viewMerDev(){
   $('#md-bk').onclick=()=>{MERMODE='';render();window.scrollTo(0,0)};
 }
 // card at the top of the Merchandising tab for ASM / TSM-LYH
+function merList(){ return D.mers?Object.values(D.mers):(D.mer?[D.mer]:[]); }
 function merEntryCard(){ if(!D.mer||U.r==='mer'||U.r==='ob'||U.r==='dist') return '';
-  return `<div class="card"><h2>${t('merT')} · ${esc(D.mer.n)} · Layyah</h2><p class="note">${D.mer.shops.length} shops · 6 routes · ${L==='en'?'visits in app from':'app mein visits'} ${esc(D.mer.vstart||D.mer.start)}</p>
-   <div class="chips" style="flex-wrap:wrap"><button class="chip" id="me-v">📷 ${t('merMon')}</button><button class="chip" id="me-d">📈 ${t('merDev')}</button></div></div>`; }
-function merEntryBind(){ if($('#me-v')) $('#me-v').onclick=()=>{window.__merOpen=true;MERMODE='';MERMON=null;render();window.scrollTo(0,0)};
-  if($('#me-d')) $('#me-d').onclick=()=>{window.__merOpen=true;MERMODE='dev';render();window.scrollTo(0,0)}; }
+  return merList().map(m=>`<div class="card"><h2>${t('merT')} · ${esc(m.n)} · ${esc(m.terr||'')}</h2><p class="note">${m.shops.length} shops · 6 routes · ${L==='en'?'visits in app from':'app mein visits'} ${esc(m.vstart||m.start)}</p>
+   <div class="chips" style="flex-wrap:wrap"><button class="chip" data-mev="${esc(m.id)}">📷 ${t('merMon')}</button><button class="chip" data-med="${esc(m.id)}">📈 ${t('merDev')}</button></div></div>`).join(''); }
+function merPick(id){ const m=(D.mers||{})[id]; if(m&&D.mer!==m){ D.mer=m; MERC={t:0,rows:null}; } }
+function merEntryBind(){ document.querySelectorAll('[data-mev]').forEach(b=>b.onclick=()=>{merPick(b.dataset.mev);window.__merOpen=true;MERMODE='';MERMON=null;render();window.scrollTo(0,0)});
+  document.querySelectorAll('[data-med]').forEach(b=>b.onclick=()=>{merPick(b.dataset.med);window.__merOpen=true;MERMODE='dev';render();window.scrollTo(0,0)}); }
 
 (window.__D?Promise.resolve(window.__D):fetch('data.json').then(r=>r.json())).then(async j=>{
   if(j.enc){ ENC=j; D=lockedD(); const pw=store.get('pw'); if(U&&pw){ try{ D=await unlock(U,pw); UNL=true; }catch(e){ lockOut(); } } }
