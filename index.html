@@ -662,10 +662,10 @@ function viewMerch(){
   const list = OPENOB?[OPENOB]: U.r==='ob'?[U.c]:null;
   const phBtn=drv().u?`<button class="chip" id="m-ph" style="margin-top:8px">📷 ${t('phv')}</button>`:'';
   if(!list){
-    $('#main').innerHTML=merEntryCard()+`<div class="card"><h2>${t('merch')}</h2><p class="note">${t('tapob')}</p>${phBtn}<div class="tw"><table><tr><th>OB</th><th>${t('town')}</th></tr>`+
+    $('#main').innerHTML=vtCard()+merEntryCard()+`<div class="card"><h2>${t('merch')}</h2><p class="note">${t('tapob')}</p>${phBtn}<div class="tw"><table><tr><th>OB</th><th>${t('town')}</th></tr>`+
       scopeOBs().map(c=>`<tr class="click" data-ob="${c}"><td class="nm">${esc(D.obs[c].n)}</td><td>${D.towns[D.obs[c].d].n}</td></tr>`).join('')+`</table></div></div>`;
     document.querySelectorAll('tr[data-ob]').forEach(r=>r.onclick=()=>{OPENOB=r.dataset.ob;render();window.scrollTo(0,0)});
-    if($('#m-ph')) $('#m-ph').onclick=()=>{PHV=true;render();window.scrollTo(0,0)}; merEntryBind(); return;
+    if($('#m-ph')) $('#m-ph').onclick=()=>{PHV=true;render();window.scrollTo(0,0)}; merEntryBind(); vtBind(); return;
   }
   const c=list[0]; if(DAY===null||DAY===-1) DAY=todayWD();
   const all=D.shops[c]||[]; const daysUsed=[...new Set(all.flatMap(x=>x[3]))].sort();
@@ -681,7 +681,7 @@ function viewMerch(){
      <div class="ph2">${['b','a'].map(w=>`<label class="phb"><input type="file" accept="image/*" capture="environment" hidden data-ph="${x[0]}" data-w="${w}"><img data-img="${dk}|${c}|${x[0]}|${w}" alt="" hidden><span>${w==='b'?t('bef'):t('aft')}<br><small>📷 ${t('tph')}</small></span>${drv().u?`<i class="ups" data-ups="${dk}|${c}|${x[0]}|${w}"></i>`:''}</label>`).join('')}</div>
      <button class="chip" data-shr="${x[0]}" data-nm="${esc(x[1])}" style="margin-top:8px">${t('shr')}</button>
      <div style="display:grid;gap:6px;margin-top:10px">${t('chk').map((l,i)=>`<label class="chk" style="color:var(--fg);font-size:14px"><input type="checkbox" data-mk="${x[0]}" data-i="${i}" ${ck(x,i)?'checked':''}> ${l}</label>`).join('')}</div></div></div>`}).join('');
-  $('#main').innerHTML=`${OPENOB?`<button class="chip" id="bk">← ${t('back')} · ${esc(D.obs[OPENOB].n)}</button>`:''}
+  $('#main').innerHTML=`${OPENOB?`<button class="chip" id="bk">← ${t('back')} · ${esc(D.obs[OPENOB].n)}</button>`:''}${U.r==='ob'?vtCard():''}
    <div class="card"><h2>${t('mtop')}</h2><div class="chips">${daysUsed.map(d=>`<button class="chip" data-d="${d}" aria-pressed="${d===DAY}">${t('day')[d]}</button>`).join('')}</div>
    <p class="note">${t('mnote')}</p><p class="note">${t('mlegend')}</p><p class="note">${drv().u?t('phonly'):t('phnote')}</p><button class="chip" id="m-cp" style="margin-top:8px">${t('mcopy')}</button>${phBtn?' '+phBtn:''}</div>
    ${cards||`<div class="card empty">${t('none')}</div>`}`;
@@ -1014,6 +1014,33 @@ function viewMerDev(){
   $('#md-bk').onclick=()=>{MERMODE='';render();window.scrollTo(0,0)};
 }
 // card at the top of the Merchandising tab for ASM / TSM-LYH
+
+/* ---- Visit time per outlet (SalesFlo Visits Summary) ---- */
+Object.assign(T.en,{vtT:'Time in shop',vtN:'Average minutes per outlet this month (shop open visits). Red = below the limit.',vtAvg:'Avg min / shop',vtVis:'Visits',vtOk:'≥ limit',vtGps:'At shop (GPS ≤300 m)',vtRt:'Route time (min)',vtMiss:'Route days missed',vtLim:'Limit',vtMin:'min'});
+Object.assign(T.ru,{vtT:'Shop mein waqt',vtN:'Is mahine har shop par average minute (khuli shops ke visits). Laal = limit se kam.',vtAvg:'Avg min / shop',vtVis:'Visits',vtOk:'≥ limit',vtGps:'Shop par (GPS ≤300 m)',vtRt:'Poora route (min)',vtMiss:'Route din chhootay',vtLim:'Limit',vtMin:'min'});
+let VTOPEN={};
+function vtRow(lbl,v,lvl,key,kids){ const V=D.vt, lim=V.lim, a=v[4], red=a<lim;
+  const caret=kids?`<span style="display:inline-block;width:12px">${VTOPEN[key]?'▾':'▸'}</span>`:'';
+  return `<tr class="${kids?'click':''}" ${kids?`data-vt="${key}"`:''} style="${lvl===0?'font-weight:700;background:var(--bg)':lvl===1?'font-weight:700':''}">
+   <td class="nm" style="padding-left:${6+lvl*12}px">${caret}${lbl}</td><td>${f0(v[1])}</td>
+   <td><span class="pill ${red?'r':'g'}">${a.toFixed(1)}</span></td><td>${v[5]}%</td>
+   <td><span class="${v[6]!==null&&v[6]<50?'pill r':''}">${v[6]===null?'–':v[6]+'%'}</span></td><td>${v[7]===null?'–':v[7]}</td><td>${v[8]?`<b style="color:var(--bad)">${v[8]}</b>`:'0'}</td></tr>`; }
+function vtCard(){ const V=D.vt; if(!V||U.r==='mer') return '';
+  const ob=Object.keys(V.ob||{}); if(!ob.length&&!Object.keys(V.town||{}).length) return '';
+  let rows='';
+  const townRows=tw=>{ const v=V.town[tw]; if(!v) return ''; const kids=ob.filter(c=>c.slice(0,5)===tw).sort((a,b)=>V.ob[a][4]-V.ob[b][4]);
+    let h=vtRow(esc(D.towns[tw].n),v,2,'t'+tw,kids.length&&(U.r==='asm'||U.r==='tsm'));
+    if(VTOPEN['t'+tw]||U.r==='ob'||U.r==='dist') h+=kids.map(c=>vtRow(esc(D.obs[c].n),V.ob[c],3,'',false)).join(''); return h; };
+  if(U.r==='asm') rows+=vtRow('DG Khan Area',V.area,0,'',false);
+  ['DG Khan','Layyah','Muzaffargarh'].forEach(tr=>{ const v=(V.terr||{})[tr]; if(!v) return;
+    const tws=Object.keys(V.town).filter(x=>D.towns[x]&&D.towns[x].terr===tr).sort((a,b)=>V.town[a][4]-V.town[b][4]);
+    if(U.r==='asm'){ rows+=vtRow(tr,v,1,'r'+tr,true); if(VTOPEN['r'+tr]) rows+=tws.map(townRows).join(''); }
+    else if(U.r==='tsm'){ rows+=vtRow(tr,v,1,'',false); rows+=tws.map(townRows).join(''); }
+    else rows+=tws.map(townRows).join(''); });
+  if(U.r==='ob'&&V.area) rows+=vtRow('DG Khan Area',V.area,1,'',false);
+  return `<div class="card"><h2>⏱ ${t('vtT')} <span class="note">· ${esc(V.per)}</span></h2><p class="note">${t('vtN')} ${t('vtLim')}: <b>${V.lim} ${t('vtMin')}</b></p>
+   <div class="tw"><table><tr><th></th><th>${t('vtVis')}</th><th>${t('vtAvg')}</th><th>${t('vtOk')}</th><th>${t('vtGps')}</th><th>${t('vtRt')}</th><th>${t('vtMiss')}</th></tr>${rows}</table></div></div>`; }
+function vtBind(){ document.querySelectorAll('tr[data-vt]').forEach(r=>r.onclick=e=>{e.stopPropagation();const k=r.dataset.vt;VTOPEN[k]=!VTOPEN[k];render();}); }
 function merList(){ return D.mers?Object.values(D.mers):(D.mer?[D.mer]:[]); }
 function merEntryCard(){ if(!D.mer||U.r==='mer'||U.r==='ob'||U.r==='dist') return '';
   return merList().map(m=>`<div class="card"><h2>${t('merT')} · ${esc(m.n)} · ${esc(m.terr||'')}</h2><p class="note">${m.shops.length} shops · 6 routes · ${L==='en'?'visits in app from':'app mein visits'} ${esc(m.vstart||m.start)}</p>
