@@ -1,5 +1,5 @@
 // DGK Team App - offline support: the app opens without internet (last saved data) and queued photos are sent when the net is back.
-const V='dgk-v1', CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const V='dgk-v2', CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function timeout(p,ms){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('slow')),ms);p.then(r=>{clearTimeout(t);res(r)},e=>{clearTimeout(t);rej(e)})})}
