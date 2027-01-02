@@ -1016,15 +1016,15 @@ function viewMerDev(){
 // card at the top of the Merchandising tab for ASM / TSM-LYH
 
 /* ---- Visit time per outlet (SalesFlo Visits Summary) ---- */
-Object.assign(T.en,{vtT:'Time in shop',vtN:'Average minutes per outlet this month (shop open visits). Red = below the limit.',vtAvg:'Avg min / shop',vtVis:'Visits',vtOk:'≥ limit',vtGps:'At shop (GPS ≤300 m)',vtRt:'Route time (min)',vtMiss:'Route days missed',vtLim:'Limit',vtMin:'min'});
-Object.assign(T.ru,{vtT:'Shop mein waqt',vtN:'Is mahine har shop par average minute (khuli shops ke visits). Laal = limit se kam.',vtAvg:'Avg min / shop',vtVis:'Visits',vtOk:'≥ limit',vtGps:'Shop par (GPS ≤300 m)',vtRt:'Poora route (min)',vtMiss:'Route din chhootay',vtLim:'Limit',vtMin:'min'});
+Object.assign(T.en,{vtT:'Time in shop',vtN:'Average minutes per outlet this month (shop open visits). Red = below the limit.',vtAvg:'Avg min / shop',vtVis:'Visits',vtOk:'≥ limit',vtGps:'At shop (GPS ≤300 m)',vtRt:'Route time (min)',vtMiss:'Route days missed',vtLim:'Limit',vtMin:'min',vtFirst:'First visit (min)',vtChk:'Check-ins / shop'});
+Object.assign(T.ru,{vtT:'Shop mein waqt',vtN:'Is mahine har shop par average minute (khuli shops ke visits). Laal = limit se kam.',vtAvg:'Avg min / shop',vtVis:'Visits',vtOk:'≥ limit',vtGps:'Shop par (GPS ≤300 m)',vtRt:'Poora route (min)',vtMiss:'Route din chhootay',vtLim:'Limit',vtMin:'min',vtFirst:'Pehli visit (min)',vtChk:'Check-in / shop'});
 let VTOPEN={};
 function vtRow(lbl,v,lvl,key,kids){ const V=D.vt, lim=V.lim, a=v[4], red=a<lim;
   const caret=kids?`<span style="display:inline-block;width:12px">${VTOPEN[key]?'▾':'▸'}</span>`:'';
   return `<tr class="${kids?'click':''}" ${kids?`data-vt="${key}"`:''} style="${lvl===0?'font-weight:700;background:var(--bg)':lvl===1?'font-weight:700':''}">
    <td class="nm" style="padding-left:${6+lvl*12}px">${caret}${lbl}</td><td>${f0(v[1])}</td>
    <td><span class="pill ${red?'r':'g'}">${a.toFixed(1)}</span></td><td>${v[5]}%</td>
-   <td><span class="${v[6]!==null&&v[6]<50?'pill r':''}">${v[6]===null?'–':v[6]+'%'}</span></td><td>${v[7]===null?'–':v[7]}</td><td>${v[8]?`<b style="color:var(--bad)">${v[8]}</b>`:'0'}</td></tr>`; }
+   <td><span class="${v[6]!==null&&v[6]<50?'pill r':''}">${v[6]===null?'–':v[6]+'%'}</span></td><td>${v[7]===null?'–':v[7]}</td><td>${v[8]?`<b style="color:var(--bad)">${v[8]}</b>`:'0'}</td><td>${v.length>9?v[9].toFixed(1):'–'}</td><td>${v.length>10?v[10].toFixed(1):'–'}</td></tr>`; }
 function vtCard(){ const V=D.vt; if(!V||U.r==='mer') return '';
   const ob=Object.keys(V.ob||{}); if(!ob.length&&!Object.keys(V.town||{}).length) return '';
   let rows='';
@@ -1039,7 +1039,7 @@ function vtCard(){ const V=D.vt; if(!V||U.r==='mer') return '';
     else rows+=tws.map(townRows).join(''); });
   if(U.r==='ob'&&V.area) rows+=vtRow('DG Khan Area',V.area,1,'',false);
   return `<div class="card"><h2>⏱ ${t('vtT')} <span class="note">· ${esc(V.per)}</span></h2><p class="note">${t('vtN')} ${t('vtLim')}: <b>${V.lim} ${t('vtMin')}</b></p>
-   <div class="tw"><table><tr><th></th><th>${t('vtVis')}</th><th>${t('vtAvg')}</th><th>${t('vtOk')}</th><th>${t('vtGps')}</th><th>${t('vtRt')}</th><th>${t('vtMiss')}</th></tr>${rows}</table></div></div>`; }
+   <div class="tw"><table><tr><th></th><th>${t('vtVis')}</th><th>${t('vtAvg')}</th><th>${t('vtOk')}</th><th>${t('vtGps')}</th><th>${t('vtRt')}</th><th>${t('vtMiss')}</th><th>${t('vtFirst')}</th><th>${t('vtChk')}</th></tr>${rows}</table></div></div>`; }
 function vtBind(){ document.querySelectorAll('tr[data-vt]').forEach(r=>r.onclick=e=>{e.stopPropagation();const k=r.dataset.vt;VTOPEN[k]=!VTOPEN[k];render();}); }
 function merList(){ return D.mers?Object.values(D.mers):(D.mer?[D.mer]:[]); }
 function merEntryCard(){ if(!D.mer||U.r==='mer'||U.r==='ob'||U.r==='dist') return '';
